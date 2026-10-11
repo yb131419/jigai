@@ -1,1831 +1,1298 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>彥彬📿 祭改系統</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-        }
-        body {
-            background: #0F0F0F;
-            background-image: radial-gradient(circle at 50% 10%, rgba(44,28,20,0.3) 0%, transparent 35%),
-                              radial-gradient(circle at 80% 80%, rgba(30,20,15,0.4) 0%, transparent 40%);
-            margin: 0;
-            padding: 18px;
-            max-width: 600px;
-            margin: auto;
-            position: relative;
-            min-height: 100vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>祭改報名</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0C0B0A;
+    --panel: #141210;
+    --panel-2: #1B1814;
+    --line: rgba(236, 224, 204, 0.08);
+    --line-2: rgba(236, 224, 204, 0.16);
+    --ivory: #EFE6D6;
+    --muted: #958A7B;
+    --dim: #5F584E;
+    --gold: #C9A96E;
+    --gold-hi: #E4CA94;
+    --cinnabar: #B0624A;
+    --radius: 18px;
+    --serif: "Noto Serif TC", "Songti TC", serif;
+    --sans: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
 
-        .header-card {
-            position: relative;
-            padding: 32px 20px;
-            background: linear-gradient(155deg, #2D2420, #1C1612);
-            color: #E0CFC0;
-            border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06);
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .header-card::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(224,207,192,0.2), transparent);
-        }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
-        .admin-vertical-btn {
-            position: absolute !important;
-            right: 20px !important;
-            top: 50% !important;
-            transform: translateY(-50%) !important;
-            background: linear-gradient(135deg, #5C3A37, #4A2C2A) !important;
-            color: #E0CFC0 !important;
-            border: none !important;
-            border-radius: 10px !important;
-            padding: 6px 10px !important;
-            font-size: 14px !important;
-            font-weight: bold !important;
-            cursor: pointer !important;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.06), 0 0 12px rgba(224,207,192,0.6) !important;
-            z-index: 10 !important;
-            white-space: normal !important;
-            line-height: 1.3 !important;
-            text-align: center !important;
-            width: auto !important;
-            min-width: unset !important;
-            max-width: fit-content !important;
-            display: none;
-            transition: all 0.25s ease !important;
-            letter-spacing: 0 !important;
-        }
-        .admin-vertical-btn:hover {
-            transform: translateY(-50%) scale(1.05) !important;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.35), 0 0 16px rgba(224,207,192,0.7) !important;
-        }
+  html, body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+    padding: 36px 18px 80px;
+    background:
+      radial-gradient(900px 480px at 50% -8%, rgba(201, 169, 110, 0.07), transparent 60%),
+      var(--ink);
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
 
-        .card {
-            background: linear-gradient(140deg, #1E1A18, #181411);
-            border-radius: 20px;
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 6px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
-            position: relative;
-            border: none;
-        }
-        h2 {
-            color: #E0CFC0;
-            text-align: center;
-            margin: 0;
-            font-size: 26px;
-            letter-spacing: 1px;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
-        }
-        .title {
-            color: #D4B59E;
-            font-weight: bold;
-            margin-bottom: 14px;
-            font-size: 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            white-space: nowrap;
-            letter-spacing: 0.3px;
-        }
+  /* ===== 抬頭 ===== */
+  .masthead {
+    position: relative;
+    text-align: center;
+    padding: 12px 0 28px;
+  }
+  .masthead .seal {
+    width: 44px; height: 44px;
+    margin: 0 auto 16px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--gold);
+    font-family: var(--serif);
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+  .masthead h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: 6px;
+    color: var(--ivory);
+  }
+  .masthead .sub {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+  .masthead .rule {
+    width: 56px; height: 1px;
+    margin: 20px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
 
-        input[type="text"], input:not([type="checkbox"]):not([type="number"]) {
-            width: 100%;
-            padding: 15px 16px;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            font-size: 16px;
-            margin-bottom: 14px;
-            background: rgba(30,26,24,0.6);
-            color: #E0E0E0;
-            transition: all 0.25s ease;
-            backdrop-filter: blur(4px);
-        }
-        input[type="text"]:focus, input:not([type="checkbox"]):not([type="number"]):focus {
-            outline: none;
-            border-color: rgba(160,82,77,0.4);
-            background: rgba(36,30,28,0.8);
-            box-shadow: 0 0 0 3px rgba(160,82,77,0.15);
-        }
-        input::placeholder {
-            color: #777777;
-        }
+  .admin-fab {
+    position: absolute;
+    right: 0; top: 14px;
+    width: auto;
+    padding: 7px 12px;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid rgba(201, 169, 110, 0.35);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .admin-fab:hover { background: var(--gold-soft, rgba(201,169,110,0.1)); transform: none; }
 
-        .collapse-btn {
-            background: none;
-            border: none;
-            color: #D4B59E;
-            font-size: 16px;
-            cursor: pointer;
-            padding: 4px 8px;
-            white-space: nowrap;
-            transition: 0.2s;
-        }
-        .collapse-btn:hover { color: #E0CFC0; }
+  /* ===== 面板 ===== */
+  .panel {
+    background: linear-gradient(170deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 24px 48px -28px rgba(0,0,0,0.8);
+  }
+  .eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 26px 0 12px;
+  }
+  .eyebrow-row .eyebrow { margin: 0; }
+  .ghost {
+    width: auto;
+    padding: 4px 2px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    color: var(--gold);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .ghost:hover { transform: none; color: var(--gold-hi); box-shadow: none; }
 
-        .collapse-content {
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .collapse-content.open { max-height: 2000px; }
+  /* ===== 輸入框 ===== */
+  .input, input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(12, 11, 10, 0.55);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    color: var(--ivory);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input::placeholder, input::placeholder { color: var(--dim); }
+  .input:focus, input[type="text"]:focus {
+    border-color: rgba(201, 169, 110, 0.55);
+    box-shadow: 0 0 0 4px rgba(201, 169, 110, 0.10);
+  }
+  #customItem { margin-top: 12px; display: none; }
 
-        /* ===== 族群分類區塊 ===== */
-        .group-block {
-            margin-bottom: 14px;
-        }
-        .group-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #A08070;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            padding: 0 2px;
-            margin-bottom: 8px;
-            margin-top: 6px;
-        }
-        .group-label::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(160,128,112,0.3), transparent);
-        }
+  /* ===== 族群 ===== */
+  .collapse { overflow: hidden; max-height: 0; transition: max-height .5s cubic-bezier(.4,0,.2,1); }
+  .collapse.open { max-height: 2400px; }
 
-        /* 族群色系 */
-        .group-block[data-group="財運"] .item-row.checked { border-color: rgba(255,200,50,0.45); background: rgba(50,42,15,0.75); }
-        .group-block[data-group="財運"] .group-label { color: #C8A840; }
-        .group-block[data-group="財運"] .group-label::after { background: linear-gradient(90deg, rgba(200,168,64,0.3), transparent); }
+  .group { margin-bottom: 18px; --g: var(--gold); }
+  .group[data-group="財運"] { --g: #C9A96E; }
+  .group[data-group="靈煞"] { --g: #9C84B8; }
+  .group[data-group="運勢"] { --g: #7FA3B3; }
+  .group[data-group="其他"] { --g: #B0624A; }
 
-        .group-block[data-group="靈煞"] .item-row.checked { border-color: rgba(160,82,200,0.45); background: rgba(40,20,55,0.75); }
-        .group-block[data-group="靈煞"] .group-label { color: #A882C8; }
-        .group-block[data-group="靈煞"] .group-label::after { background: linear-gradient(90deg, rgba(168,130,200,0.3), transparent); }
+  .group-label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--g);
+    margin-bottom: 10px;
+  }
+  .group-label::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--g) 35%, transparent), transparent);
+  }
 
-        .group-block[data-group="運勢"] .item-row.checked { border-color: rgba(80,160,220,0.45); background: rgba(15,35,55,0.75); }
-        .group-block[data-group="運勢"] .group-label { color: #6AABCC; }
-        .group-block[data-group="運勢"] .group-label::after { background: linear-gradient(90deg, rgba(106,171,204,0.3), transparent); }
+  .checkbox-group { display: flex; flex-direction: column; gap: 8px; }
 
-        .group-block[data-group="其他"] .item-row.checked { border-color: rgba(160,82,77,0.5); background: rgba(50,28,26,0.75); }
-        .group-block[data-group="其他"] .group-label { color: #A0524D; }
-        .group-block[data-group="其他"] .group-label::after { background: linear-gradient(90deg, rgba(160,82,77,0.3), transparent); }
+  .item-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: rgba(12, 11, 10, 0.35);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .item-row:hover { border-color: var(--line-2); }
+  .item-row.checked {
+    border-color: color-mix(in srgb, var(--g) 50%, transparent);
+    background: color-mix(in srgb, var(--g) 7%, var(--panel-2));
+  }
 
-        /* ===== 項目列（一行一列）===== */
-        .checkbox-group {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-        .item-row {
-            background: rgba(30,26,24,0.7);
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.06);
-            display: flex;
-            align-items: center;
-            padding: 11px 14px;
-            gap: 10px;
-            transition: all 0.22s ease;
-            backdrop-filter: blur(4px);
-            width: 100%;
-        }
-        .item-row:hover {
-            background: rgba(44,32,30,0.8);
-            border-color: rgba(160,82,77,0.3);
-            transform: translateX(2px);
-        }
-        .item-row input[type="checkbox"] {
-            width: 22px;
-            height: 22px;
-            margin: 0;
-            flex-shrink: 0;
-            accent-color: #A0524D;
-            cursor: pointer;
-        }
-        .item-label {
-            flex: 1;
-            font-size: 16px;
-            font-weight: 500;
-            color: #E0E0E0;
-            cursor: pointer;
-            user-select: none;
-            line-height: 1;
-        }
-        .item-emoji {
-            font-size: 18px;
-            flex-shrink: 0;
-            width: 26px;
-            text-align: center;
-        }
+  /* 自訂勾選圓點 */
+  .tick {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; margin: 0; flex-shrink: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: transparent;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tick::after {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--g);
+    transform: scale(0);
+    transition: transform .2s cubic-bezier(.3,1.4,.5,1);
+  }
+  .tick:checked { border-color: var(--g); }
+  .tick:checked::after { transform: scale(1); }
 
-        /* 份數控制器 */
-        .qty-control {
-            display: flex;
-            align-items: center;
-            gap: 0;
-            opacity: 0.3;
-            pointer-events: none;
-            transition: opacity 0.2s;
-        }
-        .qty-control.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-        .qty-btn {
-            width: 30px !important;
-            height: 30px !important;
-            padding: 0 !important;
-            border-radius: 8px !important;
-            font-size: 17px !important;
-            font-weight: bold;
-            background: linear-gradient(135deg, #5C3A37, #4A2C2A) !important;
-            color: #E0CFC0 !important;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: none !important;
-            line-height: 1;
-            transition: all 0.15s;
-            min-width: unset !important;
-            letter-spacing: 0;
-        }
-        .qty-btn:hover:not(:disabled) {
-            background: linear-gradient(135deg, #B86B5F, #A0524D) !important;
-            transform: scale(1.12) !important;
-        }
-        .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .qty-display {
-            min-width: 32px;
-            text-align: center;
-            font-size: 16px;
-            font-weight: bold;
-            color: #FFE44D;
-            padding: 0 3px;
-            line-height: 30px;
-        }
-        .qty-unit {
-            font-size: 12px;
-            color: #A08070;
-            margin-left: 1px;
-        }
+  .item-emoji { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; opacity: .9; }
+  .item-label {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ivory);
+    cursor: pointer;
+    user-select: none;
+  }
 
-        #customItem {
-            margin-top: 10px;
-            display: none;
-            width: 100%;
-            padding: 12px 16px;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 12px;
-            font-size: 15px;
-            background: rgba(30,26,24,0.6);
-            color: #E0E0E0;
-        }
-        #customItem:focus {
-            outline: none;
-            border-color: rgba(160,82,77,0.4);
-        }
+  /* 份數 */
+  .qty-control {
+    display: flex; align-items: center; gap: 2px;
+    opacity: .25; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .qty-control.active { opacity: 1; pointer-events: auto; }
+  .qty-btn {
+    width: 28px !important; height: 28px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    border: 1px solid var(--line-2) !important;
+    color: var(--ivory) !important;
+    font: inherit !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    display: grid; place-items: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    transform: none !important;
+    letter-spacing: 0 !important;
+  }
+  .qty-btn:hover:not(:disabled) { border-color: var(--g); color: var(--g); transform: none !important; }
+  .qty-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .qty-display {
+    min-width: 30px; text-align: center;
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ivory);
+  }
+  .qty-unit { font-size: 11px; color: var(--muted); margin-left: 3px; }
 
-        #submitBtn { margin-top: 24px; }
+  /* ===== 按鈕 ===== */
+  button {
+    width: 100%;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .primary {
+    margin-top: 26px;
+    padding: 16px;
+    background: var(--gold);
+    color: #14110D;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    box-shadow: 0 10px 30px -12px rgba(201, 169, 110, 0.55);
+  }
+  .primary:hover { background: var(--gold-hi); transform: translateY(-1px); box-shadow: 0 14px 34px -12px rgba(201,169,110,.6); }
+  .primary:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        button {
-            width: 100%;
-            padding: 17px;
-            background: linear-gradient(135deg, #B86B5F, #A0524D);
-            color: #FFF;
-            border: none;
-            border-radius: 16px;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 15px rgba(160,82,77,0.25), 0 0 15px rgba(184, 107, 95, 0.6);
-            letter-spacing: 0.5px;
-        }
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(160,82,77,0.35), 0 0 15px rgba(184, 107, 95, 0.6);
-        }
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        button.secondary {
-            background: linear-gradient(135deg, #4A6A8C, #3D5A73);
-            box-shadow: 0 4px 15px rgba(61,90,115,0.2), 0 0 12px rgba(74, 106, 140, 0.5);
-        }
-        button.secondary:hover {
-            box-shadow: 0 6px 20px rgba(61,90,115,0.28), 0 0 12px rgba(74, 106, 140, 0.5);
-        }
+  /* ===== 訊息 ===== */
+  .msg {
+    display: none;
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+    white-space: pre-line;
+    border: 1px solid var(--line-2);
+    background: var(--panel-2);
+    color: var(--ivory);
+  }
+  .msg.success { border-color: rgba(127,176,140,.35); color: #A9D3B5; background: rgba(30,48,38,.7); }
+  .msg.error   { border-color: rgba(176,98,74,.45);  color: #E9A48F; background: rgba(54,30,24,.7); }
 
-        .msg {
-            text-align: center;
-            padding: 14px;
-            border-radius: 12px;
-            margin: 14px 0;
-            display: none;
-            font-weight: bold;
-            backdrop-filter: blur(6px);
-        }
-        .msg.success {
-            background: rgba(27,59,41,0.8);
-            color: #A8E6CF;
-            border: 1px solid rgba(168,230,207,0.15);
-        }
-        .msg.error {
-            background: rgba(59,33,33,0.8);
-            color: #FFB3B3;
-            border: 1px solid rgba(255,179,179,0.15);
-        }
+  /* ===== 統計 ===== */
+  .stats-overview {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-cell {
+    text-align: center;
+    padding: 18px 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(12,11,10,.4);
+  }
+  .stat-cell .k { font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+  .stat-cell .v {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--gold-hi);
+    margin: 8px 0 2px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .stat-cell .u { font-size: 11px; color: var(--dim); }
 
-        .list {
-            margin-top: 12px;
-            overflow: hidden;
-            color: #ffffff;
-            padding-right: 4px;
-        }
-        .item {
-            padding: 14px 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-            font-size: 16px;
-            transition: 0.2s;
-        }
-        .item:hover { background: rgba(255,255,255,0.03); }
-        .name {
-            color: #FFE44D;
-            font-weight: bold;
-            font-size: 17px;
-        }
-        .itemText { color: #8AB4F8; }
+  .stat-group {
+    padding: 14px 16px 6px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(12,11,10,.35);
+    --g: var(--gold);
+  }
+  .stat-group[data-g="財運"] { --g: #C9A96E; }
+  .stat-group[data-g="靈煞"] { --g: #9C84B8; }
+  .stat-group[data-g="運勢"] { --g: #7FA3B3; }
+  .stat-group[data-g="其他"] { --g: #B0624A; }
+  .stat-group-label {
+    font-size: 12px; letter-spacing: 2px; color: var(--g);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .stat-group-label::before {
+    content: ""; width: 14px; height: 1px; background: var(--g);
+  }
+  .stat-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .stat-row:first-of-type { border-top: none; }
+  .stat-row-name { font-size: 15px; color: var(--ivory); }
+  .stat-row-right { display: flex; align-items: baseline; gap: 4px; }
+  .stat-row-count {
+    font-family: var(--serif);
+    font-size: 20px; font-weight: 600;
+    color: var(--gold-hi);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-row-unit { font-size: 11px; color: var(--muted); }
 
-        /* ===== 項目統計區 ===== */
-        /* ===== 統計卡主體 ===== */
-        .stats-card {
-            background: linear-gradient(140deg, #1A1714, #131110);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
-        }
+  /* ===== 名單 ===== */
+  .search {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+  .list { display: flex; flex-direction: column; }
+  .item {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+    padding: 14px 2px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .item:first-child { border-top: none; }
+  .name {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold-hi);
+  }
+  .itemText { color: var(--muted); line-height: 1.6; }
+  .empty { text-align: center; color: var(--dim); font-size: 14px; padding: 24px 0; }
 
-        /* 總覽列：人數 + 份數 */
-        .stats-overview {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        .stats-overview-item {
-            flex: 1;
-            background: rgba(20,18,16,0.9);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 14px;
-            padding: 14px 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-        .overview-label {
-            font-size: 11px;
-            color: #888;
-            letter-spacing: 0.5px;
-        }
-        .overview-num {
-            font-size: 32px;
-            font-weight: 900;
-            color: #FFE44D;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-        .overview-unit {
-            font-size: 11px;
-            color: #666;
-        }
+  .pagination {
+    display: none;
+    align-items: center; justify-content: center; gap: 10px;
+    margin: 4px 0 16px;
+  }
+  .page-btn {
+    width: 34px; height: 34px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    color: var(--ivory);
+    font-size: 15px;
+    box-shadow: none;
+  }
+  .page-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); transform: none; box-shadow: none; }
+  .page-btn:disabled { opacity: .3; cursor: not-allowed; }
+  .page-info {
+    min-width: 64px; text-align: center;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
 
-        /* 族群色塊 */
-        .stat-group {
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-        .stat-group::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-        }
-        .stat-group[data-g="財運"] {
-            background: linear-gradient(135deg, rgba(61,48,16,0.9), rgba(40,32,10,0.9));
-            border: 1px solid rgba(200,168,64,0.25);
-        }
-        .stat-group[data-g="靈煞"] {
-            background: linear-gradient(135deg, rgba(42,16,64,0.9), rgba(28,10,45,0.9));
-            border: 1px solid rgba(136,85,187,0.25);
-        }
-        .stat-group[data-g="運勢"] {
-            background: linear-gradient(135deg, rgba(10,32,53,0.9), rgba(6,20,36,0.9));
-            border: 1px solid rgba(68,136,187,0.25);
-        }
-        .stat-group[data-g="其他"] {
-            background: linear-gradient(135deg, rgba(42,21,16,0.9), rgba(28,14,10,0.9));
-            border: 1px solid rgba(160,80,48,0.25);
-        }
+  /* ===== 彈窗 ===== */
+  .modal {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(6,5,4,.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    width: 100%; max-width: 440px;
+    max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(170deg, #1E1A16, #121010);
+    border: 1px solid var(--line-2);
+    border-radius: 22px;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.9);
+  }
+  .modal-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .modal-head .ico {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,.45);
+    display: grid; place-items: center;
+    font-size: 15px; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .modal-head .t { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--ivory); letter-spacing: 1px; }
+  .modal-head .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .close-btn {
+    margin-left: auto;
+    width: 32px; height: 32px; padding: 0;
+    background: transparent; border: none;
+    color: var(--muted); font-size: 16px;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { color: var(--ivory); transform: none; box-shadow: none; }
 
-        /* 族群標題列 */
-        .stat-group-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .stat-group-bar {
-            width: 3px;
-            height: 16px;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-        .stat-group[data-g="財運"] .stat-group-bar { background: #C8A840; }
-        .stat-group[data-g="靈煞"] .stat-group-bar { background: #8855BB; }
-        .stat-group[data-g="運勢"] .stat-group-bar { background: #4488BB; }
-        .stat-group[data-g="其他"] .stat-group-bar { background: #A05030; }
+  .modal-body { padding: 18px 22px 22px; }
 
-        .stat-group-label {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .stat-group[data-g="財運"] .stat-group-label { color: #C8A840; }
-        .stat-group[data-g="靈煞"] .stat-group-label { color: #A882C8; }
-        .stat-group[data-g="運勢"] .stat-group-label { color: #6AABCC; }
-        .stat-group[data-g="其他"] .stat-group-label { color: #C07050; }
+  .act-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .act {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    background: rgba(12,11,10,.4);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    color: var(--ivory);
+    text-align: left;
+    box-shadow: none;
+  }
+  .act:hover { transform: none; border-color: var(--gold); box-shadow: none; }
+  .act .ai { font-size: 16px; width: 22px; text-align: center; opacity: .9; }
+  .act .at { flex: 1; font-size: 15px; font-weight: 500; }
+  .act .as { display: block; font-size: 11px; font-weight: 300; color: var(--muted); margin-top: 3px; }
+  .act .ar { color: var(--dim); font-size: 14px; }
+  .act.danger { border-color: rgba(176,98,74,.35); color: #E9A48F; }
+  .act.danger:hover { border-color: var(--cinnabar); }
 
-        .stat-group-divider {
-            flex: 1;
-            height: 1px;
-            opacity: 0.25;
-        }
-        .stat-group[data-g="財運"] .stat-group-divider { background: #C8A840; }
-        .stat-group[data-g="靈煞"] .stat-group-divider { background: #8855BB; }
-        .stat-group[data-g="運勢"] .stat-group-divider { background: #4488BB; }
-        .stat-group[data-g="其他"] .stat-group-divider { background: #A05030; }
+  .divider { height: 1px; background: var(--line); margin: 0 0 18px; }
 
-        /* 每項：一行，左名稱右份數 */
-        .stat-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 6px 4px;
-            border-bottom: 1px solid rgba(255,255,255,0.04);
-        }
-        .stat-row:last-child { border-bottom: none; }
-        .stat-row-name {
-            font-size: 15px;
-            font-weight: 500;
-            color: #E0E0E0;
-        }
-        .stat-row-right {
-            display: flex;
-            align-items: baseline;
-            gap: 3px;
-        }
-        .stat-row-count {
-            font-size: 22px;
-            font-weight: 800;
-            color: #FFE44D;
-            font-variant-numeric: tabular-nums;
-            line-height: 1;
-        }
-        .stat-row-unit {
-            font-size: 12px;
-            color: #888;
-        }
+  .adm-section-title {
+    font-size: 11px; letter-spacing: 2.5px; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .adm-list { display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
+  .adm-list-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .adm-list-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,.4);
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 13px; color: var(--gold);
+  }
+  .adm-list-name { font-size: 14px; color: var(--ivory); }
+  .adm-list-empty { text-align: center; color: var(--dim); font-size: 13px; padding: 14px 0; }
 
-        .admin-row {
-            display: flex;
-            margin-top: 10px;
-            gap: 8px;
-            justify-content: flex-start;
-        }
-        .admin-row button {
-            padding: 5px 10px !important;
-            font-size: 14px !important;
-            width: fit-content !important;
-            flex: unset !important;
-            border-radius: 8px;
-            white-space: nowrap;
-            font-weight: normal;
-            transition: all 0.2s ease;
-        }
-        .admin-row button:hover { transform: scale(1.03); }
+  /* 名單管理 */
+  .mgr-toolbar { display: flex; gap: 10px; padding: 16px 22px 8px; }
+  .mgr-toolbar .search { margin: 0; flex: 1; }
+  .mgr-refresh {
+    width: 46px; flex-shrink: 0;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    color: var(--gold);
+    font-size: 15px;
+    box-shadow: none;
+  }
+  .mgr-refresh:hover { transform: none; border-color: var(--gold); box-shadow: none; }
+  .mgr-counter { padding: 0 22px 10px; font-size: 12px; letter-spacing: 1px; color: var(--muted); }
+  .mgr-counter span { color: var(--gold-hi); font-family: var(--serif); font-size: 14px; }
 
-        /* ===== Modal 基礎 ===== */
-        .modal {
-            display: none !important;
-            position: fixed !important;
-            z-index: 9999 !important;
-            left: 0 !important; top: 0 !important;
-            width: 100% !important; height: 100% !important;
-            background-color: rgba(0,0,0,0.88) !important;
-            align-items: center !important;
-            justify-content: center !important;
-            backdrop-filter: blur(8px) !important;
-            padding: 16px !important;
-        }
-        .modal.show { display: flex !important; }
-        .modal-content {
-            background: linear-gradient(160deg, #201C19, #161210) !important;
-            color: #E0E0E0 !important;
-            margin: auto !important;
-            padding: 0 !important;
-            border-radius: 24px !important;
-            width: 100% !important;
-            max-width: 420px !important;
-            max-height: 88vh !important;
-            overflow-y: auto !important;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.07) !important;
-            position: relative !important;
-        }
+  .mgr-list-wrap { padding: 0 16px; max-height: 50vh; overflow-y: auto; }
+  .mgr-item {
+    display: flex; gap: 12px;
+    padding: 14px 8px;
+    border-top: 1px solid var(--line);
+  }
+  .mgr-item:first-child { border-top: none; }
+  .mgr-item-num {
+    width: 22px; flex-shrink: 0;
+    font-family: var(--serif); font-size: 12px; color: var(--dim);
+    padding-top: 3px; text-align: right;
+  }
+  .mgr-item-body { flex: 1; min-width: 0; }
+  .mgr-item-name { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--gold-hi); margin-bottom: 4px; }
+  .mgr-item-items { font-size: 13px; color: var(--muted); line-height: 1.6; word-break: break-all; }
+  .mgr-item-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .mgr-btn {
+    flex: 1; padding: 7px 0;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--ivory);
+    font-size: 12px;
+    letter-spacing: 1px;
+    box-shadow: none;
+  }
+  .mgr-btn:hover { transform: none; border-color: var(--gold); color: var(--gold); box-shadow: none; }
+  .mgr-btn.del:hover { border-color: var(--cinnabar); color: #E9A48F; }
 
-        /* ===== 管理員彈窗內部元件 ===== */
-        .adm-header {
-            padding: 22px 24px 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .adm-header-icon {
-            width: 38px; height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #5C3A37, #3A2220);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px; flex-shrink: 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
-        }
-        .adm-header-title {
-            font-size: 17px; font-weight: bold;
-            color: #E0CFC0; letter-spacing: 0.3px;
-        }
-        .adm-header-sub {
-            font-size: 12px; color: #888; margin-top: 2px;
-        }
-        .adm-close-btn {
-            margin-left: auto;
-            background: rgba(255,255,255,0.06) !important;
-            border: 1px solid rgba(255,255,255,0.1) !important;
-            border-radius: 8px !important;
-            width: 32px !important; height: 32px !important;
-            padding: 0 !important;
-            font-size: 18px !important;
-            color: #888 !important;
-            cursor: pointer !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            box-shadow: none !important;
-            letter-spacing: 0 !important;
-            transition: all 0.15s !important;
-            flex-shrink: 0 !important;
-            line-height: 1 !important;
-        }
-        .adm-close-btn:hover {
-            background: rgba(255,255,255,0.1) !important;
-            color: #E0E0E0 !important;
-            transform: none !important;
-        }
+  .mgr-pagination {
+    display: none;
+    align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 22px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .mgr-pagination .page-btn { width: 32px; height: 32px; }
 
-        .adm-body { padding: 16px 20px 20px; }
-
-        /* 功能按鈕群 */
-        .adm-btn-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-        .adm-btn {
-            width: 100% !important;
-            padding: 13px 16px !important;
-            border-radius: 14px !important;
-            font-size: 15px !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            display: flex !important; align-items: center !important; gap: 10px !important;
-            text-align: left !important;
-            border: 1px solid transparent !important;
-            transition: all 0.2s !important;
-            letter-spacing: 0 !important;
-            box-shadow: none !important;
-        }
-        .adm-btn-icon {
-            font-size: 18px; flex-shrink: 0;
-            width: 28px; text-align: center;
-        }
-        .adm-btn-text { flex: 1; }
-        .adm-btn-sub { font-size: 11px; font-weight: 400; opacity: 0.6; display: block; margin-top: 1px; }
-        .adm-btn-arrow { font-size: 14px; color: rgba(255,255,255,0.3); flex-shrink: 0; }
-
-        .adm-btn.blue {
-            background: linear-gradient(135deg, rgba(46,109,164,0.25), rgba(24,70,120,0.2)) !important;
-            border-color: rgba(46,109,164,0.35) !important;
-            color: #90C8F0 !important;
-        }
-        .adm-btn.blue:hover {
-            background: linear-gradient(135deg, rgba(46,109,164,0.4), rgba(24,70,120,0.35)) !important;
-            transform: translateY(-1px) !important;
-        }
-        .adm-btn.gold {
-            background: linear-gradient(135deg, rgba(184,134,11,0.2), rgba(120,88,8,0.2)) !important;
-            border-color: rgba(184,134,11,0.3) !important;
-            color: #E8C060 !important;
-        }
-        .adm-btn.gold:hover {
-            background: linear-gradient(135deg, rgba(184,134,11,0.35), rgba(120,88,8,0.3)) !important;
-            transform: translateY(-1px) !important;
-        }
-        .adm-btn.red {
-            background: linear-gradient(135deg, rgba(180,40,50,0.2), rgba(120,20,30,0.2)) !important;
-            border-color: rgba(180,40,50,0.3) !important;
-            color: #F08090 !important;
-        }
-        .adm-btn.red:hover {
-            background: linear-gradient(135deg, rgba(180,40,50,0.35), rgba(120,20,30,0.3)) !important;
-            transform: translateY(-1px) !important;
-        }
-
-        /* 分隔線 */
-        .adm-divider {
-            height: 1px;
-            background: rgba(255,255,255,0.07);
-            margin: 4px 0 16px;
-        }
-
-        /* 管理員名單區 */
-        .adm-section-title {
-            font-size: 11px; font-weight: bold;
-            color: #A08070; letter-spacing: 1.5px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .adm-section-title::after {
-            content: ""; flex: 1; height: 1px;
-            background: rgba(255,255,255,0.07);
-        }
-        .adm-list {
-            display: flex; flex-direction: column; gap: 6px;
-            margin-bottom: 12px;
-            max-height: 160px; overflow-y: auto;
-        }
-        .adm-list-item {
-            display: flex; align-items: center; gap: 10px;
-            background: rgba(30,26,24,0.7);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 10px;
-            padding: 9px 12px;
-        }
-        .adm-list-avatar {
-            width: 28px; height: 28px; border-radius: 50%;
-            background: linear-gradient(135deg, #5C3A37, #3A2220);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 12px; font-weight: bold; color: #E0CFC0;
-            flex-shrink: 0;
-        }
-        .adm-list-name { flex: 1; font-size: 14px; color: #E0E0E0; }
-        .adm-list-id { font-size: 11px; color: #666; font-family: monospace; }
-        .adm-list-del {
-            background: rgba(180,40,50,0.15) !important;
-            border: 1px solid rgba(180,40,50,0.25) !important;
-            border-radius: 6px !important;
-            width: 28px !important; height: 28px !important;
-            padding: 0 !important;
-            font-size: 14px !important;
-            color: #F08090 !important;
-            cursor: pointer !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            box-shadow: none !important;
-            letter-spacing: 0 !important;
-            flex-shrink: 0 !important;
-            line-height: 1 !important;
-        }
-        .adm-list-del:hover {
-            background: rgba(180,40,50,0.3) !important;
-            transform: none !important;
-        }
-        .adm-list-empty {
-            text-align: center; color: #666; font-size: 13px;
-            padding: 16px 0;
-        }
-
-        /* 新增管理員輸入列 */
-        .adm-add-row {
-            display: flex; gap: 8px; margin-top: 4px;
-        }
-        .adm-add-input {
-            flex: 1 !important;
-            padding: 10px 12px !important;
-            border: 1px solid rgba(255,255,255,0.1) !important;
-            border-radius: 10px !important;
-            font-size: 13px !important;
-            background: rgba(30,26,24,0.8) !important;
-            color: #E0E0E0 !important;
-            margin-bottom: 0 !important;
-        }
-        .adm-add-input:focus {
-            border-color: rgba(160,82,77,0.5) !important;
-            outline: none !important;
-        }
-        .adm-add-btn {
-            background: linear-gradient(135deg, #B86B5F, #A0524D) !important;
-            border: none !important;
-            border-radius: 10px !important;
-            padding: 10px 14px !important;
-            font-size: 13px !important;
-            font-weight: bold !important;
-            color: #fff !important;
-            cursor: pointer !important;
-            white-space: nowrap !important;
-            box-shadow: none !important;
-            letter-spacing: 0 !important;
-            width: auto !important;
-        }
-        .adm-add-btn:hover {
-            transform: none !important;
-            filter: brightness(1.1) !important;
-        }
-
-        #searchInput { margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08); }
-
-        .refresh-top-btn {
-            position: absolute;
-            right: 24px; top: 24px;
-            background: linear-gradient(135deg, #3D735C, #2D5A43);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 5px 9px;
-            font-size: 13px;
-            cursor: pointer;
-            white-space: nowrap;
-            width: fit-content;
-        }
-
-        /* ===== 名單管理彈窗 ===== */
-        .mgr-header {
-            padding: 20px 22px 14px;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-            display: flex; align-items: center; gap: 12px;
-        }
-        .mgr-header-icon {
-            width: 36px; height: 36px; border-radius: 10px;
-            background: linear-gradient(135deg, #1E4A7A, #0D2E50);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 17px; flex-shrink: 0;
-        }
-        .mgr-header-title { font-size: 16px; font-weight: bold; color: #90C8F0; }
-        .mgr-header-sub { font-size: 11px; color: #666; margin-top: 1px; }
-        .mgr-close-btn {
-            margin-left: auto;
-            background: rgba(255,255,255,0.06) !important;
-            border: 1px solid rgba(255,255,255,0.1) !important;
-            border-radius: 8px !important;
-            width: 32px !important; height: 32px !important;
-            padding: 0 !important; font-size: 16px !important;
-            color: #888 !important; cursor: pointer !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            box-shadow: none !important; letter-spacing: 0 !important;
-            flex-shrink: 0 !important; line-height: 1 !important;
-            transition: all 0.15s !important;
-        }
-        .mgr-close-btn:hover { background: rgba(255,255,255,0.12) !important; color: #E0E0E0 !important; transform: none !important; }
-
-        .mgr-toolbar {
-            padding: 14px 20px 10px;
-            display: flex; gap: 8px; align-items: center;
-        }
-        .mgr-search {
-            flex: 1 !important;
-            padding: 10px 14px !important;
-            border: 1px solid rgba(255,255,255,0.09) !important;
-            border-radius: 12px !important;
-            font-size: 14px !important;
-            background: rgba(20,18,16,0.8) !important;
-            color: #E0E0E0 !important;
-            margin-bottom: 0 !important;
-        }
-        .mgr-search:focus { border-color: rgba(46,109,164,0.5) !important; outline: none !important; }
-        .mgr-refresh-btn {
-            background: linear-gradient(135deg, rgba(46,109,164,0.3), rgba(24,70,120,0.3)) !important;
-            border: 1px solid rgba(46,109,164,0.35) !important;
-            border-radius: 10px !important;
-            width: 40px !important; height: 40px !important;
-            padding: 0 !important; font-size: 16px !important;
-            color: #90C8F0 !important; cursor: pointer !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            box-shadow: none !important; letter-spacing: 0 !important; flex-shrink: 0 !important;
-            transition: all 0.2s !important;
-        }
-        .mgr-refresh-btn:hover { background: linear-gradient(135deg, rgba(46,109,164,0.5), rgba(24,70,120,0.5)) !important; transform: none !important; }
-
-        .mgr-counter {
-            padding: 0 20px 8px;
-            font-size: 12px; color: #666;
-        }
-        .mgr-counter span { color: #90C8F0; font-weight: bold; }
-
-        .mgr-list-wrap {
-            padding: 0 12px;
-            max-height: 52vh; overflow-y: auto;
-        }
-        .mgr-item {
-            border-radius: 14px;
-            border: 1px solid rgba(255,255,255,0.06);
-            background: rgba(22,20,18,0.8);
-            margin-bottom: 8px;
-            overflow: hidden;
-            transition: border-color 0.2s;
-        }
-        .mgr-item:hover { border-color: rgba(46,109,164,0.3); }
-        .mgr-item-main {
-            padding: 12px 14px;
-            display: flex; align-items: flex-start; gap: 10px;
-        }
-        .mgr-item-num {
-            font-size: 11px; color: #555; font-weight: bold;
-            width: 20px; text-align: right; flex-shrink: 0; padding-top: 2px;
-        }
-        .mgr-item-body { flex: 1; min-width: 0; }
-        .mgr-item-name {
-            font-size: 15px; font-weight: bold; color: #FFD966;
-            margin-bottom: 4px;
-        }
-        .mgr-item-items {
-            font-size: 13px; color: #8AB4F8;
-            word-break: break-all; line-height: 1.5;
-        }
-        .mgr-item-actions {
-            display: flex; gap: 6px; padding: 0 14px 12px 44px;
-        }
-        .mgr-btn-edit {
-            flex: 1 !important;
-            padding: 8px 0 !important;
-            border-radius: 8px !important;
-            font-size: 13px !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            background: linear-gradient(135deg, rgba(46,109,164,0.25), rgba(24,70,120,0.2)) !important;
-            border: 1px solid rgba(46,109,164,0.35) !important;
-            color: #90C8F0 !important;
-            letter-spacing: 0 !important;
-            box-shadow: none !important;
-            transition: all 0.15s !important;
-        }
-        .mgr-btn-edit:hover { background: linear-gradient(135deg, rgba(46,109,164,0.45), rgba(24,70,120,0.4)) !important; transform: none !important; }
-        .mgr-btn-del {
-            flex: 1 !important;
-            padding: 8px 0 !important;
-            border-radius: 8px !important;
-            font-size: 13px !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            background: linear-gradient(135deg, rgba(180,40,50,0.2), rgba(120,20,30,0.15)) !important;
-            border: 1px solid rgba(180,40,50,0.3) !important;
-            color: #F08090 !important;
-            letter-spacing: 0 !important;
-            box-shadow: none !important;
-            transition: all 0.15s !important;
-        }
-        .mgr-btn-del:hover { background: linear-gradient(135deg, rgba(180,40,50,0.4), rgba(120,20,30,0.35)) !important; transform: none !important; }
-
-        .mgr-pagination {
-            display: flex; align-items: center; justify-content: center;
-            gap: 6px; padding: 12px 20px;
-            border-top: 1px solid rgba(255,255,255,0.06);
-        }
-        .mgr-page-btn {
-            width: 36px; height: 36px;
-            border-radius: 10px;
-            background: rgba(30,26,24,0.8);
-            color: #D4B59E;
-            border: 1px solid rgba(255,255,255,0.08);
-            font-size: 14px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: none !important; letter-spacing: 0 !important;
-            transition: all 0.2s;
-        }
-        .mgr-page-btn:hover:not(:disabled) {
-            background: linear-gradient(135deg, rgba(46,109,164,0.4), rgba(24,70,120,0.35));
-            border-color: rgba(46,109,164,0.4); color: #90C8F0;
-            transform: none;
-        }
-        .mgr-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-        .mgr-page-info { font-size: 13px; color: #888; min-width: 60px; text-align: center; }
-        .mgr-empty { text-align: center; color: #555; font-size: 14px; padding: 32px 0; }
-
-        .pagination {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-            margin-bottom: 10px;
-            padding: 12px;
-            background: rgba(25,21,19,0.7);
-            border-radius: 16px;
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255,255,255,0.06);
-        }
-        .page-btn {
-            width: 44px; height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #2D2420, #1C1612);
-            color: #E0CFC0;
-            border: 1px solid rgba(255,255,255,0.08);
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        .page-btn:hover:not(:disabled) {
-            background: linear-gradient(135deg, #B86B5F, #A0524D);
-            color: #fff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(160,82,77,0.25);
-        }
-        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .page-info {
-            min-width: 70px;
-            text-align: center;
-            color: #D4B59E;
-            font-size: 16px;
-            font-weight: bold;
-            padding: 0 8px;
-        }
-    </style>
+  @media (max-width: 380px) {
+    .masthead h1 { font-size: 24px; letter-spacing: 4px; }
+    .item-row { padding: 11px 12px; gap: 10px; }
+  }
+</style>
 </head>
 
 <body>
+<div class="wrap">
 
-    <div class="card header-card">
-        <h2>☸️ 祭改報名系統 ☸️</h2>
-        <button class="admin-vertical-btn" id="adminBtn" onclick="openModal()">管<br>理</button>
+  <header class="masthead">
+    <div class="seal">祭</div>
+    <h1>祭改報名</h1>
+    <div class="sub">誠心登記 · 一人一筆</div>
+    <div class="rule"></div>
+    <button class="admin-fab" id="adminBtn" onclick="openModal()" hidden>管理</button>
+  </header>
+
+  <!-- 報名 -->
+  <section class="panel">
+    <span class="eyebrow">報名者姓名</span>
+    <input type="text" id="name" class="input" placeholder="請輸入姓名" autocomplete="off">
+
+    <div class="eyebrow-row">
+      <span class="eyebrow">祭改項目 · 可多選</span>
+      <button class="ghost" id="collapseBtn" onclick="toggleCollapse()">展開</button>
     </div>
 
-    <div class="card">
-        <div class="title">報名者姓名</div>
-        <input type="text" id="name" placeholder="請輸入姓名">
-        
-        <div class="title">
-            📜 祭改項目（可多選）
-            <button class="collapse-btn" onclick="toggleCollapse()">展開：▶</button>
-        </div>
-
-        <div class="collapse-content" id="collapseContent">
-            <div id="items"></div>
-            <input id="customItem" placeholder="✍️ 請輸入其他項目說明">
-        </div>
-
-        <button id="submitBtn" onclick="submitSignup()">✅ 送出報名</button>
-        <div id="msg" class="msg"></div>
+    <div class="collapse" id="collapseContent">
+      <div id="items"></div>
+      <input id="customItem" class="input" placeholder="請輸入其他項目說明">
     </div>
 
-    <!-- 項目統計卡 -->
-    <div class="stats-card" id="statsCard" style="display:none;">
-        <div class="title">📊 項目總計統計</div>
-        <!-- 總覽：人數 + 份數 -->
-        <div class="stats-overview">
-            <div class="stats-overview-item">
-                <div class="overview-label">祭改人數</div>
-                <div class="overview-num" id="statsPeople">0</div>
-                <div class="overview-unit">人</div>
-            </div>
-            <div class="stats-overview-item">
-                <div class="overview-label">祭改份數</div>
-                <div class="overview-num" id="statsTotal">0</div>
-                <div class="overview-unit">份</div>
-            </div>
-        </div>
-        <!-- 族群分類區 -->
-        <div id="statsGroups"></div>
+    <button id="submitBtn" class="primary" onclick="submitSignup()">送出報名</button>
+    <div id="msg" class="msg"></div>
+  </section>
+
+  <!-- 統計 -->
+  <section class="panel" id="statsCard" style="display:none;">
+    <span class="eyebrow">項目總計</span>
+    <div class="stats-overview">
+      <div class="stat-cell">
+        <div class="k">祭改人數</div>
+        <div class="v" id="statsPeople">0</div>
+        <div class="u">人</div>
+      </div>
+      <div class="stat-cell">
+        <div class="k">祭改份數</div>
+        <div class="v" id="statsTotal">0</div>
+        <div class="u">份</div>
+      </div>
+    </div>
+    <div id="statsGroups"></div>
+  </section>
+
+  <!-- 名單 -->
+  <section class="panel">
+    <span class="eyebrow">搜尋</span>
+    <input type="text" id="searchInput" class="input search" placeholder="輸入姓名或項目關鍵字" oninput="searchList()">
+
+    <div class="pagination" id="pagination">
+      <button class="page-btn" id="firstPage" onclick="goToPage(1)">«</button>
+      <button class="page-btn" id="prevPage" onclick="changePage(-1)">‹</button>
+      <div class="page-info" id="pageInfo">1 / 1</div>
+      <button class="page-btn" id="nextPage" onclick="changePage(1)">›</button>
+      <button class="page-btn" id="lastPage" onclick="goToPage(totalPages)">»</button>
     </div>
 
-    <div class="card">
-        <div class="title">🔍 搜尋姓名 / 項目</div>
-        <input type="text" id="searchInput" placeholder="請輸入關鍵字搜尋..." oninput="searchList()">
-        
-        <div class="pagination" id="pagination" style="display: none;">
-            <button class="page-btn" id="firstPage" onclick="goToPage(1)">«</button>
-            <button class="page-btn" id="prevPage" onclick="changePage(-1)">‹</button>
-            <div class="page-info" id="pageInfo">1 / 1</div>
-            <button class="page-btn" id="nextPage" onclick="changePage(1)">›</button>
-            <button class="page-btn" id="lastPage" onclick="goToPage(totalPages)">»</button>
-        </div>
+    <span class="eyebrow" style="margin-top:6px;">目前報名名單</span>
+    <div id="list" class="list">載入中…</div>
+  </section>
+</div>
 
-        <div class="title" style="margin-top:5px;">📋 目前報名名單</div>
-        <div id="list" class="list">載入中...</div>
+<!-- 管理員後台 -->
+<div id="adminModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div class="ico">⚙</div>
+      <div>
+        <div class="t">管理員後台</div>
+        <div class="s">祭改報名系統控制台</div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
     </div>
-
-    <!-- 管理員彈窗 -->
-    <div id="adminModal" class="modal">
-        <div class="modal-content">
-            <!-- Header -->
-            <div class="adm-header">
-                <div class="adm-header-icon">⚙️</div>
-                <div>
-                    <div class="adm-header-title">管理員後台</div>
-                    <div class="adm-header-sub">祭改報名系統控制台</div>
-                </div>
-                <button class="adm-close-btn" onclick="closeModal()">✕</button>
-            </div>
-
-            <div class="adm-body">
-                <!-- 功能按鈕 -->
-                <div class="adm-btn-group">
-                    <button class="adm-btn blue" onclick="openListManager()">
-                        <span class="adm-btn-icon">📋</span>
-                        <span class="adm-btn-text">
-                            名單管理
-                            <span class="adm-btn-sub">查看、修改、刪除報名資料</span>
-                        </span>
-                        <span class="adm-btn-arrow">›</span>
-                    </button>
-                    <button class="adm-btn gold" onclick="updateSheet2Date()">
-                        <span class="adm-btn-icon">📅</span>
-                        <span class="adm-btn-text">
-                            修改祭改日期
-                            <span class="adm-btn-sub">更新工作表顯示的日期</span>
-                        </span>
-                        <span class="adm-btn-arrow">›</span>
-                    </button>
-                    <button class="adm-btn red" onclick="clearSheet1()">
-                        <span class="adm-btn-icon">🗑️</span>
-                        <span class="adm-btn-text">
-                            清空祭改名單
-                            <span class="adm-btn-sub">清除所有報名（操作前自動備份）</span>
-                        </span>
-                        <span class="adm-btn-arrow">›</span>
-                    </button>
-                </div>
-
-                <div class="adm-divider"></div>
-
-                <!-- 管理員名單（唯讀） -->
-                <div class="adm-section-title">管理員名單</div>
-                <div class="adm-list" id="adminList">
-                    <div class="adm-list-empty">載入中...</div>
-                </div>
-            </div>
-        </div>
+    <div class="modal-body">
+      <div class="act-list">
+        <button class="act" onclick="openListManager()">
+          <span class="ai">📋</span>
+          <span class="at">名單管理<span class="as">查看、修改、刪除報名資料</span></span>
+          <span class="ar">›</span>
+        </button>
+        <button class="act" onclick="updateSheet2Date()">
+          <span class="ai">📅</span>
+          <span class="at">修改祭改日期<span class="as">更新工作表顯示的日期</span></span>
+          <span class="ar">›</span>
+        </button>
+        <button class="act danger" onclick="clearSheet1()">
+          <span class="ai">🗑</span>
+          <span class="at">清空祭改名單<span class="as">清除所有報名（操作前自動備份）</span></span>
+          <span class="ar">›</span>
+        </button>
+      </div>
+      <div class="divider"></div>
+      <div class="adm-section-title">管理員名單</div>
+      <div class="adm-list" id="adminList">
+        <div class="adm-list-empty">載入中…</div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <!-- 名單管理彈窗 -->
-    <div id="listManagerModal" class="modal">
-        <div class="modal-content">
-            <!-- Header -->
-            <div class="mgr-header">
-                <div class="mgr-header-icon">📋</div>
-                <div>
-                    <div class="mgr-header-title">名單管理</div>
-                    <div class="mgr-header-sub">查看、修改、刪除報名資料</div>
-                </div>
-                <button class="mgr-close-btn" onclick="closeListManager()">✕</button>
-            </div>
-
-            <!-- 搜尋工具列 -->
-            <div class="mgr-toolbar">
-                <input class="mgr-search" type="text" id="managerSearch"
-                    placeholder="🔍 搜尋姓名或項目…" oninput="searchManagerList()">
-                <button class="mgr-refresh-btn" onclick="refreshManagerList()" title="重新載入">🔄</button>
-            </div>
-            <div class="mgr-counter" id="mgrCounter"></div>
-
-            <!-- 名單 -->
-            <div class="mgr-list-wrap" id="managerList">載入中...</div>
-
-            <!-- 分頁 -->
-            <div class="mgr-pagination" id="managerPagination" style="display:none;">
-                <button class="mgr-page-btn" id="mFirstPage" onclick="mGoToPage(1)">«</button>
-                <button class="mgr-page-btn" id="mPrevPage" onclick="mChangePage(-1)">‹</button>
-                <div class="mgr-page-info" id="mPageInfo">1 / 1</div>
-                <button class="mgr-page-btn" id="mNextPage" onclick="mChangePage(1)">›</button>
-                <button class="mgr-page-btn" id="mLastPage" onclick="mGoToPage(mTotalPages)">»</button>
-            </div>
-        </div>
+<!-- 名單管理 -->
+<div id="listManagerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div class="ico">📋</div>
+      <div>
+        <div class="t">名單管理</div>
+        <div class="s">查看、修改、刪除報名資料</div>
+      </div>
+      <button class="close-btn" onclick="closeListManager()">✕</button>
     </div>
+    <div class="mgr-toolbar">
+      <input type="text" id="managerSearch" class="search" placeholder="搜尋姓名或項目" oninput="searchManagerList()">
+      <button class="mgr-refresh" onclick="refreshManagerList()" title="重新載入">↻</button>
+    </div>
+    <div class="mgr-counter" id="mgrCounter"></div>
+    <div class="mgr-list-wrap" id="managerList">載入中…</div>
+    <div class="mgr-pagination" id="managerPagination">
+      <button class="page-btn" id="mFirstPage" onclick="mGoToPage(1)">«</button>
+      <button class="page-btn" id="mPrevPage" onclick="mChangePage(-1)">‹</button>
+      <div class="page-info" id="mPageInfo">1 / 1</div>
+      <button class="page-btn" id="mNextPage" onclick="mChangePage(1)">›</button>
+      <button class="page-btn" id="mLastPage" onclick="mGoToPage(mTotalPages)">»</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWIZ3ID5K9PNgSJ20wwMZOiMIQ4dcDGm8M8FIU-u8sRqrzGdomM74OEREGPt2Fgxz8Og/exec";
-    
-    // ===== 族群分類定義 =====
-    const WISH_GROUPS = [
-        {
-            id: "財運",
-            label: "🪙 財運類",
-            items: [
-                { name: "補財庫", emoji: "💰" }
-            ]
-        },
-        {
-            id: "靈煞",
-            label: "🕯️ 靈煞類",
-            items: [
-                { name: "冤親債主", emoji: "👻" },
-                { name: "歷代祖先", emoji: "🏮" },
-                { name: "嬰靈",     emoji: "🌸" }
-            ]
-        },
-        {
-            id: "運勢",
-            label: "🌟 運勢類",
-            items: [
-                { name: "病符", emoji: "🩺" },
-                { name: "車關",  emoji: "🚗" },
-                { name: "倒房",  emoji: "🏠" }
-            ]
-        },
-        {
-            id: "其他",
-            label: "✍️ 其他",
-            items: [
-                { name: "其他", emoji: "📝" }
-            ]
-        }
-    ];
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWIZ3ID5K9PNgSJ20wwMZOiMIQ4dcDGm8M8FIU-u8sRqrzGdomM74OEREGPt2Fgxz8Og/exec";
 
-    // 全部 WISH_ITEMS（扁平化，供其他函式使用）
-    const WISH_ITEMS = WISH_GROUPS.flatMap(g => g.items.map(i => i.name));
+  // ===== 族群分類定義 =====
+  const WISH_GROUPS = [
+    { id: "財運", label: "財運類", items: [ { name: "補財庫", emoji: "💰" } ] },
+    { id: "靈煞", label: "靈煞類", items: [
+        { name: "冤親債主", emoji: "👻" },
+        { name: "歷代祖先", emoji: "🏮" },
+        { name: "嬰靈",     emoji: "🌸" } ] },
+    { id: "運勢", label: "運勢類", items: [
+        { name: "病符", emoji: "🩺" },
+        { name: "車關", emoji: "🚗" },
+        { name: "倒房", emoji: "🏠" } ] },
+    { id: "其他", label: "其他", items: [ { name: "其他", emoji: "📝" } ] }
+  ];
 
-    let currentUserId = "";
-    let currentDisplayName = "";
-    let allRecords = [];
-    let isAdminUser = false;
+  const STAT_GROUPS = [
+    { id: "財運", label: "財運類", items: ["補財庫"] },
+    { id: "靈煞", label: "靈煞類", items: ["冤親債主", "歷代祖先", "嬰靈"] },
+    { id: "運勢", label: "運勢類", items: ["病符", "車關", "倒房"] }
+  ];
 
-    let currentPage = 1;
-    const recordsPerPage = 7;
-    let totalPages = 1;
-    let filteredRecords = [];
+  // ===== 狀態 =====
+  let currentUserId = "";
+  let currentDisplayName = "";
+  let allRecords = [];
+  let isAdminUser = false;
 
-    let mCurrentPage = 1;
-    const mRecordsPerPage = 4;
-    let mTotalPages = 1;
-    let mFilteredRecords = [];
-    let mAllRecords = [];
+  let currentPage = 1;
+  const recordsPerPage = 7;
+  let totalPages = 1;
+  let filteredRecords = [];
 
-    const itemQty = {};
+  let mCurrentPage = 1;
+  const mRecordsPerPage = 4;
+  let mTotalPages = 1;
+  let mFilteredRecords = [];
+  let mAllRecords = [];
 
-    window.onload = async function () {
-        buildItemRows();
-        await initLiffAndGetUser();
+  const itemQty = {};
+
+  // ===== 工具 =====
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function parseItemsFromString(str) {
+    return str.split(/[、,，]/).map(p => p.trim()).filter(Boolean).map(p => {
+      const m = p.match(/^(.+?)[×ＸxX*](\d+)$/);
+      return m ? { name: m[1].trim(), qty: parseInt(m[2], 10) || 1 } : { name: p, qty: 1 };
+    });
+  }
+
+  function resolveStatGroup(rawName) {
+    for (const g of STAT_GROUPS) {
+      for (const kw of g.items) {
+        if (rawName.startsWith(kw)) return { groupId: g.id, stdName: kw };
+      }
+    }
+    return null;
+  }
+
+  window.onload = async function () {
+    buildItemRows();
+    await initLiffAndGetUser();
+    await loadList();
+    document.getElementById("managerList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const name = btn.dataset.name;
+      if (btn.dataset.act === "edit") managerEdit(name);
+      else managerDelete(name);
+    });
+  };
+
+  // ===== 項目列 =====
+  function buildItemRows() {
+    const container = document.getElementById("items");
+    container.innerHTML = "";
+
+    WISH_GROUPS.forEach(group => {
+      const block = document.createElement("div");
+      block.className = "group";
+      block.dataset.group = group.id;
+
+      const label = document.createElement("div");
+      label.className = "group-label";
+      label.textContent = group.label;
+      block.appendChild(label);
+
+      const list = document.createElement("div");
+      list.className = "checkbox-group";
+
+      group.items.forEach(itemDef => {
+        const itemName = itemDef.name;
+        itemQty[itemName] = 1;
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const emoji = document.createElement("span");
+        emoji.className = "item-emoji";
+        emoji.textContent = itemDef.emoji;
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "tick";
+        cb.value = itemName;
+        cb.id = `cb_${itemName}`;
+
+        const lbl = document.createElement("label");
+        lbl.className = "item-label";
+        lbl.htmlFor = cb.id;
+        lbl.textContent = itemName;
+
+        const qtyCtrl = document.createElement("div");
+        qtyCtrl.className = "qty-control";
+        qtyCtrl.id = `qty_${itemName}`;
+
+        const minus = document.createElement("button");
+        minus.className = "qty-btn";
+        minus.type = "button";
+        minus.textContent = "−";
+        minus.onclick = e => { e.stopPropagation(); changeQty(itemName, -1); };
+
+        const display = document.createElement("div");
+        display.className = "qty-display";
+        display.id = `qd_${itemName}`;
+        display.textContent = "1";
+
+        const plus = document.createElement("button");
+        plus.className = "qty-btn";
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.onclick = e => { e.stopPropagation(); changeQty(itemName, 1); };
+
+        const unit = document.createElement("span");
+        unit.className = "qty-unit";
+        unit.textContent = "份";
+
+        qtyCtrl.append(minus, display, plus, unit);
+        row.append(emoji, cb, lbl, qtyCtrl);
+
+        cb.addEventListener("change", function () {
+          row.classList.toggle("checked", this.checked);
+          qtyCtrl.classList.toggle("active", this.checked);
+          if (itemName === "其他") {
+            document.getElementById("customItem").style.display = this.checked ? "block" : "none";
+          }
+        });
+
+        list.appendChild(row);
+      });
+
+      block.appendChild(list);
+      container.appendChild(block);
+    });
+  }
+
+  function changeQty(itemName, delta) {
+    itemQty[itemName] = Math.max(1, Math.min(99, (itemQty[itemName] || 1) + delta));
+    document.getElementById(`qd_${itemName}`).textContent = itemQty[itemName];
+  }
+
+  function toggleCollapse() {
+    const content = document.getElementById("collapseContent");
+    const btn = document.getElementById("collapseBtn");
+    const open = content.classList.toggle("open");
+    btn.textContent = open ? "收合" : "展開";
+  }
+
+  // ===== LIFF =====
+  async function initLiffAndGetUser() {
+    try {
+      await liff.init({ liffId: "2007416974-JzvPy6DZ" });
+      if (!liff.isLoggedIn()) { liff.login(); return; }
+      const p = await liff.getProfile();
+      currentUserId = p.userId || "unknown_user";
+      currentDisplayName = p.displayName || "unknown_name";
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: new URLSearchParams({ mode: "checkAdmin", userId: currentUserId })
+      });
+      const data = await res.json();
+      isAdminUser = data.isAdmin || false;
+      if (isAdminUser) document.getElementById("adminBtn").hidden = false;
+    } catch (e) {
+      currentUserId = "error_user";
+      currentDisplayName = "error_name";
+      isAdminUser = false;
+    }
+  }
+
+  // ===== 日期 =====
+  function getSignDate() {
+    const now = new Date();
+    return `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  }
+
+  function getFullDateTime() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = now.getMinutes(), s = now.getSeconds();
+    const p = h >= 12 ? "下午" : "上午";
+    if (h > 12) h -= 12;
+    if (h === 0) h = 12;
+    return `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()} ${p} ${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function isUserAlreadySigned(name) {
+    return allRecords.some(row => row[0]?.trim() === name.trim() && row[2] === currentUserId);
+  }
+
+  // ===== 報名 =====
+  async function submitSignup() {
+    const btn = document.getElementById("submitBtn");
+    const name = document.getElementById("name").value.trim();
+    const custom = document.getElementById("customItem").value.trim();
+    const checks = document.querySelectorAll(".checkbox-group input[type='checkbox']:checked");
+
+    const reset = () => { btn.disabled = false; btn.textContent = "送出報名"; };
+
+    btn.disabled = true;
+    btn.textContent = "提交中…";
+    showMsg("報名中，請稍候…", true);
+
+    let items = Array.from(checks).map(c => c.value);
+    const hasOther = items.includes("其他");
+
+    if (hasOther) {
+      items = items.filter(i => i !== "其他");
+      if (!custom) { showMsg("請輸入其他項目", false); reset(); return; }
+    }
+    if (!name) { showMsg("請輸入姓名", false); reset(); return; }
+    if (items.length === 0 && !hasOther) { showMsg("請選擇項目", false); reset(); return; }
+    if (isUserAlreadySigned(name)) { showMsg("此姓名已報名過，\n無法重複報名", false); reset(); return; }
+
+    const itemParts = items.map(i => {
+      const qty = itemQty[i] || 1;
+      return qty > 1 ? `${i}×${qty}` : i;
+    });
+    if (hasOther) {
+      const qty = itemQty["其他"] || 1;
+      itemParts.push(qty > 1 ? `${custom}×${qty}` : custom);
+    }
+
+    try {
+      const form = new URLSearchParams();
+      form.append("name", name);
+      form.append("item", itemParts.join("、"));
+      form.append("userId", currentUserId);
+      form.append("displayName", currentDisplayName);
+      form.append("signDate", getSignDate());
+      form.append("submitTime", getFullDateTime());
+
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: form });
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg("報名成功", true);
+        document.getElementById("name").value = "";
+        document.getElementById("customItem").value = "";
+        document.querySelectorAll(".checkbox-group input[type='checkbox']").forEach(c => {
+          c.checked = false;
+          c.closest(".item-row")?.classList.remove("checked");
+          document.getElementById(`qty_${c.value}`)?.classList.remove("active");
+          itemQty[c.value] = 1;
+          const disp = document.getElementById(`qd_${c.value}`);
+          if (disp) disp.textContent = "1";
+        });
+        document.getElementById("customItem").style.display = "none";
         await loadList();
-    };
+      } else {
+        showMsg("失敗：" + (data.message || ""), false);
+      }
+    } catch (err) {
+      showMsg("連線異常", false);
+    } finally {
+      reset();
+    }
+  }
 
-    // ===== 建立族群分類項目列 =====
-    function buildItemRows() {
-        const container = document.getElementById("items");
-        container.innerHTML = "";
+  // ===== 名單 =====
+  async function loadList() {
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: new URLSearchParams({ mode: "read" })
+      });
+      const data = await res.json();
+      if (!data.success || data.records.length === 0) {
+        emptyState();
+        return;
+      }
+      allRecords = data.records.reverse();
+      filteredRecords = [...allRecords];
+      currentPage = 1;
+      updatePagination();
+      renderCurrentPage();
+      renderStats(allRecords);
+    } catch (err) {
+      emptyState();
+    }
+  }
 
-        WISH_GROUPS.forEach(group => {
-            const block = document.createElement("div");
-            block.className = "group-block";
-            block.dataset.group = group.id;
+  function emptyState() {
+    document.getElementById("list").innerHTML = `<div class="empty">目前尚無報名資料</div>`;
+    allRecords = []; filteredRecords = [];
+    updatePagination();
+    renderStats([]);
+  }
 
-            // 族群標籤
-            const groupLabel = document.createElement("div");
-            groupLabel.className = "group-label";
-            groupLabel.textContent = group.label;
-            block.appendChild(groupLabel);
+  function renderCurrentPage() {
+    const start = (currentPage - 1) * recordsPerPage;
+    renderList(filteredRecords.slice(start, start + recordsPerPage));
+  }
 
-            // 項目列表
-            const cbGroup = document.createElement("div");
-            cbGroup.className = "checkbox-group";
+  function renderList(records) {
+    document.getElementById("list").innerHTML = records.length
+      ? records.map(row => `
+          <div class="item">
+            <span class="name">${esc(row[0])}</span>
+            <span class="itemText">${esc(row[1])}</span>
+          </div>`).join("")
+      : `<div class="empty">查無資料</div>`;
+  }
 
-            group.items.forEach(itemDef => {
-                const itemName = itemDef.name;
-                itemQty[itemName] = 1;
+  function updatePagination() {
+    totalPages = Math.ceil(filteredRecords.length / recordsPerPage) || 1;
+    const el = document.getElementById("pagination");
+    if (filteredRecords.length === 0) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    document.getElementById("pageInfo").textContent = `${currentPage} / ${totalPages}`;
+    document.getElementById("firstPage").disabled = currentPage === 1;
+    document.getElementById("prevPage").disabled = currentPage === 1;
+    document.getElementById("nextPage").disabled = currentPage === totalPages;
+    document.getElementById("lastPage").disabled = currentPage === totalPages;
+  }
 
-                const row = document.createElement("div");
-                row.className = "item-row";
-                row.dataset.item = itemName;
+  function changePage(d) {
+    currentPage = Math.max(1, Math.min(currentPage + d, totalPages));
+    renderCurrentPage(); updatePagination();
+  }
 
-                // emoji
-                const emojiSpan = document.createElement("span");
-                emojiSpan.className = "item-emoji";
-                emojiSpan.textContent = itemDef.emoji;
+  function goToPage(p) {
+    currentPage = Math.max(1, Math.min(p, totalPages));
+    renderCurrentPage(); updatePagination();
+  }
 
-                // 勾選框
-                const cb = document.createElement("input");
-                cb.type = "checkbox";
-                cb.value = itemName;
-                cb.id = `cb_${itemName}`;
+  function searchList() {
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    filteredRecords = kw
+      ? allRecords.filter(r => (r[0] || "").toLowerCase().includes(kw) || (r[1] || "").toLowerCase().includes(kw))
+      : [...allRecords];
+    currentPage = 1; updatePagination(); renderCurrentPage();
+  }
 
-                // 標籤
-                const lbl = document.createElement("label");
-                lbl.className = "item-label";
-                lbl.htmlFor = `cb_${itemName}`;
-                lbl.textContent = itemName;
+  // ===== 統計 =====
+  function renderStats(records) {
+    const statsCard = document.getElementById("statsCard");
+    if (!records || records.length === 0) { statsCard.style.display = "none"; return; }
 
-                // 份數控制器
-                const qtyCtrl = document.createElement("div");
-                qtyCtrl.className = "qty-control";
-                qtyCtrl.id = `qty_${itemName}`;
+    const groupCounter = {};
+    const otherCounter = {};
+    const nameSet = new Set();
+    let totalQty = 0;
 
-                const minusBtn = document.createElement("button");
-                minusBtn.className = "qty-btn";
-                minusBtn.textContent = "－";
-                minusBtn.type = "button";
-                minusBtn.onclick = (e) => { e.stopPropagation(); changeQty(itemName, -1); };
+    records.forEach(row => {
+      const personName = (row[0] || "").trim();
+      const itemStr = (row[1] || "").trim();
+      if (!personName || !itemStr) return;
+      nameSet.add(personName);
+      parseItemsFromString(itemStr).forEach(({ name: rawName, qty }) => {
+        if (!rawName) return;
+        totalQty += qty;
+        const resolved = resolveStatGroup(rawName);
+        if (resolved) groupCounter[resolved.stdName] = (groupCounter[resolved.stdName] || 0) + qty;
+        else otherCounter[rawName] = (otherCounter[rawName] || 0) + qty;
+      });
+    });
 
-                const display = document.createElement("div");
-                display.className = "qty-display";
-                display.id = `qd_${itemName}`;
-                display.textContent = "1";
+    const hasData = Object.keys(groupCounter).length > 0 || Object.keys(otherCounter).length > 0;
+    if (!hasData) { statsCard.style.display = "none"; return; }
 
-                const plusBtn = document.createElement("button");
-                plusBtn.className = "qty-btn";
-                plusBtn.textContent = "＋";
-                plusBtn.type = "button";
-                plusBtn.onclick = (e) => { e.stopPropagation(); changeQty(itemName, 1); };
+    statsCard.style.display = "block";
+    document.getElementById("statsPeople").textContent = nameSet.size;
+    document.getElementById("statsTotal").textContent = totalQty;
 
-                const unit = document.createElement("span");
-                unit.className = "qty-unit";
-                unit.textContent = "份";
+    const row = (name, qty) => `
+      <div class="stat-row">
+        <div class="stat-row-name">${esc(name)}</div>
+        <div class="stat-row-right">
+          <div class="stat-row-count">${qty}</div>
+          <div class="stat-row-unit">份</div>
+        </div>
+      </div>`;
 
-                qtyCtrl.appendChild(minusBtn);
-                qtyCtrl.appendChild(display);
-                qtyCtrl.appendChild(plusBtn);
-                qtyCtrl.appendChild(unit);
+    let html = "";
+    STAT_GROUPS.forEach(group => {
+      const rows = group.items.filter(n => groupCounter[n]);
+      if (!rows.length) return;
+      html += `<div class="stat-group" data-g="${group.id}">
+        <div class="stat-group-label">${group.label}</div>
+        ${rows.map(n => row(n, groupCounter[n])).join("")}
+      </div>`;
+    });
 
-                row.appendChild(emojiSpan);
-                row.appendChild(cb);
-                row.appendChild(lbl);
-                row.appendChild(qtyCtrl);
-
-                cb.addEventListener("change", function () {
-                    row.classList.toggle("checked", this.checked);
-                    qtyCtrl.classList.toggle("active", this.checked);
-                    if (itemName === "其他") {
-                        document.getElementById("customItem").style.display = this.checked ? "block" : "none";
-                    }
-                });
-
-                cbGroup.appendChild(row);
-            });
-
-            block.appendChild(cbGroup);
-            container.appendChild(block);
-        });
+    const otherEntries = Object.entries(otherCounter);
+    if (otherEntries.length) {
+      html += `<div class="stat-group" data-g="其他">
+        <div class="stat-group-label">其他</div>
+        ${otherEntries.map(([n, q]) => row(n, q)).join("")}
+      </div>`;
     }
 
-    function changeQty(itemName, delta) {
-        itemQty[itemName] = Math.max(1, Math.min(99, (itemQty[itemName] || 1) + delta));
-        document.getElementById(`qd_${itemName}`).textContent = itemQty[itemName];
+    document.getElementById("statsGroups").innerHTML = html;
+  }
+
+  // ===== 管理員名單 =====
+  function openModal() {
+    document.getElementById("adminModal").classList.add("show");
+    loadAdminList();
+  }
+  function closeModal() {
+    document.getElementById("adminModal").classList.remove("show");
+  }
+
+  async function loadAdminList() {
+    const listEl = document.getElementById("adminList");
+    listEl.innerHTML = `<div class="adm-list-empty">載入中…</div>`;
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: new URLSearchParams({ mode: "getAdminList", userId: currentUserId })
+      });
+      const data = await res.json();
+      if (!data.success || !data.admins || data.admins.length === 0) {
+        listEl.innerHTML = `<div class="adm-list-empty">目前無管理員資料</div>`;
+        return;
+      }
+      listEl.innerHTML = data.admins.map(a => `
+        <div class="adm-list-item">
+          <div class="adm-list-avatar">${esc((a.name || "管")[0])}</div>
+          <div class="adm-list-name">${esc(a.name || "管理員")}</div>
+        </div>`).join("");
+    } catch (e) {
+      listEl.innerHTML = `<div class="adm-list-empty">載入失敗</div>`;
     }
+  }
 
-    async function initLiffAndGetUser() {
-        try {
-            await liff.init({ liffId: "2007416974-JzvPy6DZ" });
-            if (!liff.isLoggedIn()) { liff.login(); return; }
-            const p = await liff.getProfile();
-            currentUserId = p.userId || "unknown_user";
-            currentDisplayName = p.displayName || "unknown_name";
-            const res = await fetch(WEB_APP_URL, {
-                method: "POST",
-                body: new URLSearchParams({ mode: "checkAdmin", userId: currentUserId })
-            });
-            const data = await res.json();
-            isAdminUser = data.isAdmin || false;
-            if (isAdminUser) document.getElementById("adminBtn").style.display = "block";
-        } catch (e) {
-            currentUserId = "error_user";
-            currentDisplayName = "error_name";
-            isAdminUser = false;
-        }
+  // ===== 名單管理 =====
+  function openListManager() {
+    if (!isAdminUser) { showMsg("僅管理員可操作", false); return; }
+    closeModal();
+    document.getElementById("listManagerModal").classList.add("show");
+    mAllRecords = [...allRecords];
+    mFilteredRecords = [...mAllRecords];
+    mCurrentPage = 1;
+    mUpdatePagination(); mRenderCurrentPage();
+  }
+  function closeListManager() {
+    document.getElementById("listManagerModal").classList.remove("show");
+  }
+
+  async function refreshManagerList() {
+    const btn = document.querySelector(".mgr-refresh");
+    btn.textContent = "…"; btn.disabled = true;
+    await loadList();
+    mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
+    mCurrentPage = 1; mUpdatePagination(); mRenderCurrentPage();
+    btn.textContent = "↻"; btn.disabled = false;
+    showMsg("已重新載入", true);
+  }
+
+  function mRenderCurrentPage() {
+    const start = (mCurrentPage - 1) * mRecordsPerPage;
+    renderManagerList(mFilteredRecords.slice(start, start + mRecordsPerPage));
+    const kw = (document.getElementById("managerSearch")?.value || "").trim();
+    document.getElementById("mgrCounter").innerHTML = kw
+      ? `搜尋結果 <span>${mFilteredRecords.length}</span> 筆`
+      : `共 <span>${mFilteredRecords.length}</span> 筆報名`;
+  }
+
+  function mUpdatePagination() {
+    mTotalPages = Math.ceil(mFilteredRecords.length / mRecordsPerPage) || 1;
+    const el = document.getElementById("managerPagination");
+    if (mFilteredRecords.length <= mRecordsPerPage) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    document.getElementById("mPageInfo").textContent = `${mCurrentPage} / ${mTotalPages}`;
+    document.getElementById("mFirstPage").disabled = mCurrentPage === 1;
+    document.getElementById("mPrevPage").disabled = mCurrentPage === 1;
+    document.getElementById("mNextPage").disabled = mCurrentPage === mTotalPages;
+    document.getElementById("mLastPage").disabled = mCurrentPage === mTotalPages;
+  }
+
+  function mChangePage(d) {
+    mCurrentPage = Math.max(1, Math.min(mCurrentPage + d, mTotalPages));
+    mRenderCurrentPage(); mUpdatePagination();
+  }
+
+  function mGoToPage(p) {
+    mCurrentPage = Math.max(1, Math.min(p, mTotalPages));
+    mRenderCurrentPage(); mUpdatePagination();
+  }
+
+  function renderManagerList(records) {
+    const el = document.getElementById("managerList");
+    if (!records.length) { el.innerHTML = `<div class="empty">查無資料</div>`; return; }
+    const startIdx = (mCurrentPage - 1) * mRecordsPerPage;
+    el.innerHTML = records.map((row, i) => `
+      <div class="mgr-item">
+        <div class="mgr-item-num">${startIdx + i + 1}</div>
+        <div class="mgr-item-body">
+          <div class="mgr-item-name">${esc(row[0])}</div>
+          <div class="mgr-item-items">${esc(row[1])}</div>
+          <div class="mgr-item-actions">
+            <button class="mgr-btn" data-act="edit" data-name="${esc(row[0])}">修改項目</button>
+            <button class="mgr-btn del" data-act="delete" data-name="${esc(row[0])}">刪除</button>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+
+  function searchManagerList() {
+    const kw = document.getElementById("managerSearch").value.trim().toLowerCase();
+    mFilteredRecords = kw
+      ? mAllRecords.filter(r => (r[0] || "").toLowerCase().includes(kw) || (r[1] || "").toLowerCase().includes(kw))
+      : [...mAllRecords];
+    mCurrentPage = 1; mUpdatePagination(); mRenderCurrentPage();
+  }
+
+  async function managerEdit(name) {
+    if (!confirm("確定要修改這筆資料嗎？")) return;
+    const newItem = prompt("修改項目：", "");
+    if (!newItem) return;
+    showMsg("修改中…", true);
+    try {
+      await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: new URLSearchParams({ name, item: newItem, userId: currentUserId, displayName: currentDisplayName, signDate: getSignDate() })
+      });
+      showMsg("修改完成", true);
+      await loadList();
+      mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
+      mRenderCurrentPage(); mUpdatePagination();
+    } catch (e) {
+      showMsg("修改失敗", false);
     }
+  }
 
-    function toggleCollapse() {
-        const content = document.getElementById("collapseContent");
-        const btn = document.querySelector(".collapse-btn");
-        if (content.classList.contains("open")) {
-            content.classList.remove("open");
-            btn.innerText = "展開：▶";
-        } else {
-            content.classList.add("open");
-            btn.innerText = "收合：▼";
-        }
+  async function managerDelete(name) {
+    if (!confirm("確定永久刪除？此動作無法復原。")) return;
+    showMsg("刪除中…", true);
+    try {
+      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "delete", name }) });
+      showMsg("刪除成功", true);
+      await loadList();
+      mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
+      mRenderCurrentPage(); mUpdatePagination();
+    } catch (e) {
+      showMsg("刪除失敗", false);
     }
+  }
 
-    function getSignDate() {
-        const now = new Date();
-        return `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`;
+  // ===== 管理動作 =====
+  async function updateSheet2Date() {
+    if (!isAdminUser) { showMsg("僅管理員可操作", false); return; }
+    const input = prompt("請輸入新日期（範例：3月16日）", "");
+    if (!input) return;
+    const year = new Date().getFullYear();
+    const month = input.match(/(\d+)月/)?.[1];
+    const day = input.match(/(\d+)日/)?.[1];
+    if (!month || !day) { showMsg("格式錯誤，請輸入 3月16日", false); return; }
+    const newDate = `${year}/${month}/${day}`;
+    showMsg("更新日期中…", true);
+    try {
+      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "updateSheet2Date", newDate }) });
+      showMsg(`日期已更新：${newDate}`, true);
+      closeModal();
+    } catch (e) {
+      showMsg("更新失敗", false);
     }
+  }
 
-    function getFullDateTime() {
-        const now = new Date();
-        let h = now.getHours();
-        const m = now.getMinutes(), s = now.getSeconds();
-        const p = h >= 12 ? "下午" : "上午";
-        if (h > 12) h -= 12;
-        if (h === 0) h = 12;
-        return `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${p} ${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  async function clearSheet1() {
+    if (!isAdminUser) { showMsg("僅管理員可操作", false); return; }
+    if (!confirm("確定清空『祭改名單』？無法復原。")) return;
+    showMsg("正在清空所有資料…", true);
+    try {
+      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "clearSheet1", userId: currentUserId }) });
+      showMsg("已清空所有資料", true);
+      await loadList();
+      closeModal();
+    } catch (e) {
+      showMsg("清空失敗", false);
     }
+  }
 
-    function isUserAlreadySigned(name) {
-        return allRecords.some(row => row[0]?.trim() === name.trim() && row[2] === currentUserId);
-    }
-
-    async function submitSignup() {
-        const btn = document.getElementById("submitBtn");
-        const name = document.getElementById("name").value.trim();
-        const custom = document.getElementById("customItem").value.trim();
-        const checks = document.querySelectorAll(".checkbox-group input[type='checkbox']:checked");
-
-        btn.disabled = true;
-        btn.innerText = "⏳ 提交中...";
-        showMsg("⏳ 報名中，請稍候…", true);
-
-        let items = Array.from(checks).map(c => c.value);
-        const hasOther = items.includes("其他");
-
-        if (hasOther) {
-            items = items.filter(i => i !== "其他");
-            if (!custom) {
-                showMsg("請輸入其他項目", false);
-                btn.disabled = false; btn.innerText = "✅ 送出報名"; return;
-            }
-        }
-
-        if (!name) {
-            showMsg("請輸入姓名", false);
-            btn.disabled = false; btn.innerText = "✅ 送出報名"; return;
-        }
-        if (items.length === 0 && !hasOther) {
-            showMsg("請選擇項目", false);
-            btn.disabled = false; btn.innerText = "✅ 送出報名"; return;
-        }
-        if (isUserAlreadySigned(name)) {
-            showMsg("❌\n此姓名報名過，\n無法重複報名", false);
-            btn.disabled = false; btn.innerText = "✅ 送出報名"; return;
-        }
-
-        let itemParts = items.map(i => {
-            const qty = itemQty[i] || 1;
-            return qty > 1 ? `${i}×${qty}` : i;
-        });
-        if (hasOther) {
-            const qty = itemQty["其他"] || 1;
-            itemParts.push(qty > 1 ? `${custom}×${qty}` : custom);
-        }
-
-        try {
-            const form = new URLSearchParams();
-            form.append("name", name);
-            form.append("item", itemParts.join("、"));
-            form.append("userId", currentUserId);
-            form.append("displayName", currentDisplayName);
-            form.append("signDate", getSignDate());
-            form.append("submitTime", getFullDateTime());
-
-            const res = await fetch(WEB_APP_URL, { method: "POST", body: form });
-            const data = await res.json();
-
-            if (data.success) {
-                showMsg("✅ 報名成功", true);
-                document.getElementById("name").value = "";
-                document.getElementById("customItem").value = "";
-                document.querySelectorAll(".checkbox-group input[type='checkbox']").forEach(c => {
-                    c.checked = false;
-                    const row = c.closest(".item-row");
-                    if (row) row.classList.remove("checked");
-                    const ctrl = document.getElementById(`qty_${c.value}`);
-                    if (ctrl) ctrl.classList.remove("active");
-                    itemQty[c.value] = 1;
-                    const disp = document.getElementById(`qd_${c.value}`);
-                    if (disp) disp.textContent = "1";
-                });
-                document.getElementById("customItem").style.display = "none";
-                await loadList();
-            } else {
-                showMsg("❌ 失敗：" + (data.message || ""), false);
-            }
-        } catch (err) {
-            showMsg("❌ 連線異常", false);
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "✅ 送出報名";
-        }
-    }
-
-    async function loadList() {
-        try {
-            const res = await fetch(WEB_APP_URL, {
-                method: "POST",
-                body: new URLSearchParams({ mode: "read" })
-            });
-            const data = await res.json();
-            if (!data.success || data.records.length === 0) {
-                document.getElementById("list").innerHTML = "目前無報名資料";
-                allRecords = []; filteredRecords = [];
-                updatePagination();
-                renderStats([]);
-                return;
-            }
-            allRecords = data.records;
-            allRecords.reverse();
-            filteredRecords = [...allRecords];
-            currentPage = 1;
-            updatePagination();
-            renderCurrentPage();
-            renderStats(allRecords);
-        } catch (err) {
-            document.getElementById("list").innerHTML = "目前無報名資料";
-            allRecords = []; filteredRecords = [];
-            updatePagination();
-            renderStats([]);
-        }
-    }
-
-    function parseItemsFromString(str) {
-        const parts = str.split(/[、,，]/);
-        const result = [];
-        parts.forEach(p => {
-            p = p.trim();
-            if (!p) return;
-            const match = p.match(/^(.+?)[\u00D7\uFF38xX*](\d+)$/);
-            if (match) {
-                result.push({ name: match[1].trim(), qty: parseInt(match[2], 10) || 1 });
-            } else {
-                result.push({ name: p, qty: 1 });
-            }
-        });
-        return result;
-    }
-
-    // ===== 族群分類定義（統計用，與 WISH_GROUPS 對應）=====
-    const STAT_GROUPS = [
-        { id: "財運", label: "🪙 財運類", items: ["補財庫"] },
-        { id: "靈煞", label: "🕯️ 靈煞類", items: ["冤親債主", "歷代祖先", "嬰靈"] },
-        { id: "運勢", label: "🌟 運勢類", items: ["病符", "車關", "倒房"] }
-    ];
-    const ALL_KNOWN_ITEMS = STAT_GROUPS.flatMap(g => g.items);
-
-    // ===== 前綴比對（支援「冤親債主（累世）」等備註格式）=====
-    function resolveStatGroup(rawName) {
-        for (const g of STAT_GROUPS) {
-            for (const kw of g.items) {
-                if (rawName.startsWith(kw)) return { groupId: g.id, stdName: kw };
-            }
-        }
-        return null;
-    }
-
-    function renderStats(records) {
-        const statsCard = document.getElementById("statsCard");
-
-        if (!records || records.length === 0) {
-            statsCard.style.display = "none";
-            return;
-        }
-
-        // ── 統計（前綴比對歸類）
-        const groupCounter = {};   // stdName → qty（歸入標準族群）
-        const otherCounter = {};   // rawName → qty（無法歸類）
-        const nameSet = new Set();
-        let totalQty = 0;
-
-        records.forEach(row => {
-            const personName = (row[0] || "").trim();
-            const itemStr = (row[1] || "").trim();
-            if (!personName || !itemStr) return;
-            nameSet.add(personName);
-
-            parseItemsFromString(itemStr).forEach(({ name: rawName, qty }) => {
-                if (!rawName) return;
-                totalQty += qty;
-                const resolved = resolveStatGroup(rawName);
-                if (resolved) {
-                    groupCounter[resolved.stdName] = (groupCounter[resolved.stdName] || 0) + qty;
-                } else {
-                    otherCounter[rawName] = (otherCounter[rawName] || 0) + qty;
-                }
-            });
-        });
-
-        const hasData = Object.keys(groupCounter).length > 0 || Object.keys(otherCounter).length > 0;
-        if (!hasData) {
-            statsCard.style.display = "none";
-            return;
-        }
-
-        statsCard.style.display = "block";
-
-        // ── 更新總覽
-        document.getElementById("statsPeople").textContent = nameSet.size;
-        document.getElementById("statsTotal").textContent = totalQty;
-
-        // ── 渲染族群分類區塊
-        const groupsEl = document.getElementById("statsGroups");
-        let html = "";
-
-        STAT_GROUPS.forEach(group => {
-            const rows = group.items
-                .filter(itemName => groupCounter[itemName])
-                .map(itemName => ({ name: itemName, qty: groupCounter[itemName] }));
-            if (rows.length === 0) return;
-
-            html += `<div class="stat-group" data-g="${group.id}">
-                <div class="stat-group-header">
-                    <div class="stat-group-bar"></div>
-                    <div class="stat-group-label">${group.label}</div>
-                    <div class="stat-group-divider"></div>
-                </div>
-                ${rows.map(({ name, qty }) => `
-                <div class="stat-row">
-                    <div class="stat-row-name">${name}</div>
-                    <div class="stat-row-right">
-                        <div class="stat-row-count">${qty}</div>
-                        <div class="stat-row-unit">份</div>
-                    </div>
-                </div>`).join("")}
-            </div>`;
-        });
-
-        // 其他
-        const otherEntries = Object.entries(otherCounter);
-        if (otherEntries.length > 0) {
-            html += `<div class="stat-group" data-g="其他">
-                <div class="stat-group-header">
-                    <div class="stat-group-bar"></div>
-                    <div class="stat-group-label">✍️ 其他</div>
-                    <div class="stat-group-divider"></div>
-                </div>
-                ${otherEntries.map(([name, qty]) => `
-                <div class="stat-row">
-                    <div class="stat-row-name">${name}</div>
-                    <div class="stat-row-right">
-                        <div class="stat-row-count">${qty}</div>
-                        <div class="stat-row-unit">份</div>
-                    </div>
-                </div>`).join("")}
-            </div>`;
-        }
-
-        groupsEl.innerHTML = html;
-    }
-
-    function renderCurrentPage() {
-        const start = (currentPage - 1) * recordsPerPage;
-        renderList(filteredRecords.slice(start, start + recordsPerPage));
-    }
-    function updatePagination() {
-        totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
-        const el = document.getElementById("pagination");
-        if (filteredRecords.length === 0) { el.style.display = "none"; return; }
-        el.style.display = "flex";
-        document.getElementById("pageInfo").innerText = `${currentPage} / ${totalPages}`;
-        document.getElementById("firstPage").disabled = currentPage === 1;
-        document.getElementById("prevPage").disabled = currentPage === 1;
-        document.getElementById("nextPage").disabled = currentPage === totalPages;
-        document.getElementById("lastPage").disabled = currentPage === totalPages;
-    }
-    function changePage(d) {
-        currentPage = Math.max(1, Math.min(currentPage + d, totalPages));
-        renderCurrentPage(); updatePagination();
-    }
-    function goToPage(p) {
-        currentPage = Math.max(1, Math.min(p, totalPages));
-        renderCurrentPage(); updatePagination();
-    }
-
-    function renderList(records) {
-        document.getElementById("list").innerHTML = records.length
-            ? records.map(row => `
-                <div class="item">
-                    <span class="name">${row[0] || ""}</span>
-                    <span class="itemText">：${row[1] || ""}</span>
-                </div>`).join("")
-            : "目前無報名資料";
-    }
-
-    function searchList() {
-        const kw = document.getElementById("searchInput").value.trim().toLowerCase();
-        filteredRecords = kw
-            ? allRecords.filter(r => (r[0]||"").toLowerCase().includes(kw) || (r[1]||"").toLowerCase().includes(kw))
-            : [...allRecords];
-        currentPage = 1; updatePagination(); renderCurrentPage();
-    }
-
-    function openModal() {
-        document.getElementById("adminModal").classList.add("show");
-        loadAdminList();
-    }
-    function closeModal() {
-        document.getElementById("adminModal").classList.remove("show");
-    }
-
-    // ===== 管理員名單 =====
-    async function loadAdminList() {
-        const listEl = document.getElementById("adminList");
-        listEl.innerHTML = '<div class="adm-list-empty">載入中...</div>';
-        try {
-            const res = await fetch(WEB_APP_URL, {
-                method: "POST",
-                body: new URLSearchParams({ mode: "getAdminList", userId: currentUserId })
-            });
-            const data = await res.json();
-            if (!data.success || !data.admins || data.admins.length === 0) {
-                listEl.innerHTML = '<div class="adm-list-empty">目前無管理員資料</div>';
-                return;
-            }
-            listEl.innerHTML = data.admins.map(a => `
-                <div class="adm-list-item">
-                    <div class="adm-list-avatar">${(a.name || "管")[0]}</div>
-                    <div class="adm-list-name">${a.name || "管理員"}</div>
-                </div>
-            `).join("");
-        } catch (e) {
-            listEl.innerHTML = '<div class="adm-list-empty">載入失敗</div>';
-        }
-    }
-
-    function openListManager() {
-        if (!isAdminUser) { showMsg("❌ 僅管理員可操作", false); return; }
-        closeModal();
-        document.getElementById("listManagerModal").classList.add("show");
-        mAllRecords = [...allRecords];
-        mFilteredRecords = [...mAllRecords];
-        mCurrentPage = 1;
-        mUpdatePagination(); mRenderCurrentPage();
-    }
-    function closeListManager() {
-        document.getElementById("listManagerModal").classList.remove("show");
-    }
-    async function refreshManagerList() {
-        const btn = document.querySelector(".mgr-refresh-btn");
-        btn.textContent = "⏳"; btn.disabled = true;
-        await loadList();
-        mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
-        mCurrentPage = 1; mUpdatePagination(); mRenderCurrentPage();
-        btn.textContent = "🔄"; btn.disabled = false;
-        showMsg("✅ 已重新載入", true);
-    }
-
-    function mRenderCurrentPage() {
-        const start = (mCurrentPage - 1) * mRecordsPerPage;
-        renderManagerList(mFilteredRecords.slice(start, start + mRecordsPerPage));
-        // 更新計數器
-        const counter = document.getElementById("mgrCounter");
-        if (counter) {
-            const total = mFilteredRecords.length;
-            const kw = (document.getElementById("managerSearch")?.value || "").trim();
-            counter.innerHTML = kw
-                ? `搜尋結果：<span>${total}</span> 筆`
-                : `共 <span>${total}</span> 筆報名`;
-        }
-    }
-    function mUpdatePagination() {
-        mTotalPages = Math.ceil(mFilteredRecords.length / mRecordsPerPage) || 1;
-        const el = document.getElementById("managerPagination");
-        if (mFilteredRecords.length <= mRecordsPerPage) { el.style.display = "none"; }
-        else {
-            el.style.display = "flex";
-            document.getElementById("mPageInfo").innerText = `${mCurrentPage} / ${mTotalPages}`;
-            document.getElementById("mFirstPage").disabled = mCurrentPage === 1;
-            document.getElementById("mPrevPage").disabled = mCurrentPage === 1;
-            document.getElementById("mNextPage").disabled = mCurrentPage === mTotalPages;
-            document.getElementById("mLastPage").disabled = mCurrentPage === mTotalPages;
-        }
-    }
-    function mChangePage(d) {
-        mCurrentPage = Math.max(1, Math.min(mCurrentPage + d, mTotalPages));
-        mRenderCurrentPage(); mUpdatePagination();
-    }
-    function mGoToPage(p) {
-        mCurrentPage = Math.max(1, Math.min(p, mTotalPages));
-        mRenderCurrentPage(); mUpdatePagination();
-    }
-
-    function renderManagerList(records) {
-        const el = document.getElementById("managerList");
-        if (!records.length) {
-            el.innerHTML = '<div class="mgr-empty">查無資料</div>';
-            return;
-        }
-        const startIdx = (mCurrentPage - 1) * mRecordsPerPage;
-        el.innerHTML = records.map((row, i) => {
-            const name = (row[0] || "").replace(/'/g, "\'");
-            const nameDisplay = row[0] || "";
-            const items = row[1] || "";
-            const num = startIdx + i + 1;
-            return `<div class="mgr-item">
-                <div class="mgr-item-main">
-                    <div class="mgr-item-num">${num}</div>
-                    <div class="mgr-item-body">
-                        <div class="mgr-item-name">${nameDisplay}</div>
-                        <div class="mgr-item-items">${items}</div>
-                    </div>
-                </div>
-                <div class="mgr-item-actions">
-                    <button class="mgr-btn-edit" onclick="managerEdit('${name}')">✏️ 修改項目</button>
-                    <button class="mgr-btn-del" onclick="managerDelete('${name}')">🗑️ 刪除</button>
-                </div>
-            </div>`;
-        }).join("");
-    }
-
-    function searchManagerList() {
-        const kw = document.getElementById("managerSearch").value.trim().toLowerCase();
-        mFilteredRecords = kw
-            ? mAllRecords.filter(r =>
-                (r[0]||"").toLowerCase().includes(kw) ||
-                (r[1]||"").toLowerCase().includes(kw))
-            : [...mAllRecords];
-        mCurrentPage = 1; mUpdatePagination(); mRenderCurrentPage();
-    }
-
-    async function managerEdit(name) {
-        if (!confirm("⚠️ 確定要修改這筆資料嗎？")) return;
-        const newItem = prompt("修改項目：", "");
-        if (!newItem) return;
-        showMsg("⏳ 修改中...", true);
-        try {
-            await fetch(WEB_APP_URL, {
-                method: "POST",
-                body: new URLSearchParams({ name, item: newItem, userId: currentUserId, displayName: currentDisplayName, signDate: getSignDate() })
-            });
-            showMsg("✅ 修改完成", true);
-            await loadList();
-            mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
-            mRenderCurrentPage(); mUpdatePagination();
-        } catch (e) {
-            showMsg("❌ 修改失敗", false);
-        }
-    }
-
-    async function managerDelete(name) {
-        if (!confirm("⚠️ 確定永久刪除？此動作無法復原！")) return;
-        showMsg("⏳ 刪除中...", true);
-        try {
-            await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "delete", name }) });
-            showMsg("✅ 刪除成功", true);
-            await loadList();
-            mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
-            mRenderCurrentPage(); mUpdatePagination();
-        } catch (e) {
-            showMsg("❌ 刪除失敗", false);
-        }
-    }
-
-    async function updateSheet2Date() {
-        if (!isAdminUser) { showMsg("❌ 僅管理員可操作", false); return; }
-        const input = prompt("請輸入新日期（範例：3月16日）", "");
-        if (!input) return;
-        const year = new Date().getFullYear();
-        let month = input.match(/(\d+)月/)?.[1];
-        let day = input.match(/(\d+)日/)?.[1];
-        if (!month || !day) { showMsg("❌ 格式錯誤，請輸入 3月16日", false); return; }
-        const newDate = `${year}/${month}/${day}`;
-        showMsg("⏳ 更新日期中...", true);
-        try {
-            await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "updateSheet2Date", newDate }) });
-            showMsg(`✅ 日期已更新：${newDate}`, true);
-            closeModal();
-        } catch (e) {
-            showMsg("❌ 更新失敗", false);
-        }
-    }
-
-    async function clearSheet1() {
-        if (!isAdminUser) { showMsg("❌ 僅管理員可操作", false); return; }
-        if (!confirm("⚠️ 確定清空『祭改名單』？無法復原！")) return;
-        showMsg("⏳ 正在清空所有資料...", true);
-        try {
-            await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "clearSheet1", userId: currentUserId }) });
-            showMsg("✅ 已清空所有資料", true);
-            await loadList();
-            closeModal();
-        } catch (e) {
-            showMsg("❌ 清空失敗", false);
-        }
-    }
-
-    function showMsg(text, success) {
-        const msg = document.getElementById("msg");
-        msg.innerText = text;
-        msg.className = "msg " + (success ? "success" : "error");
-        msg.style.display = "block";
-        setTimeout(() => msg.style.display = "none", 2800);
-    }
+  // ===== 訊息 =====
+  let msgTimer = null;
+  function showMsg(text, success) {
+    const msg = document.getElementById("msg");
+    msg.textContent = text;
+    msg.className = "msg " + (success ? "success" : "error");
+    msg.style.display = "block";
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { msg.style.display = "none"; }, 2800);
+  }
 </script>
-
 </body>
 </html>
