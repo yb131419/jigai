@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>祭改名單圖片</title>
+<title>線上名單</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
 <body>
 <div class="wrap">
   <div class="label">祭 改 名 單</div>
-  <h1>名單圖片</h1>
+  <h1>線上名單</h1>
   <div class="date" id="date"></div>
   <div class="live" id="live"></div>
   <div class="bar" id="bar" hidden>
@@ -61,7 +61,7 @@
 
 <script>
   // ===== 設定 =====
-  const LIFF_ID = "";  // 建立 LIFF 後填入 LIFF ID（例如 2007416974-xxxxxxxx）；留空也能當一般網頁使用
+  const LIFF_ID = "2007416974-j0Origkz";  // 建立 LIFF 後填入 LIFF ID（例如 2007416974-xxxxxxxx）；留空也能當一般網頁使用
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWIZ3ID5K9PNgSJ20wwMZOiMIQ4dcDGm8M8FIU-u8sRqrzGdomM74OEREGPt2Fgxz8Og/exec";
 
   const C = { bg:"#170E09", panel:"#241710", header:"#2C1A11", line:"#4A3320", ivory:"#F5E9D0", muted:"#B89D78",
