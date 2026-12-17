@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>祭改名單圖片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root {
+    --ink:#0F0905; --bg:#170E09; --panel:#241710; --header:#2C1A11; --line:#4A3320;
+    --ivory:#F5E9D0; --muted:#B89D78; --dim:#7D6A55; --gold:#E0B040; --goldHi:#F2C85B;
+    --cin:#B8432F; --cinDeep:#7A2A1C; --ok:#B9DDB0;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--ink); color:var(--ivory);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:22px 16px calc(36px + env(safe-area-inset-bottom)); }
+  .label { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:4px; }
+  h1 { margin:6px 0 2px; font-size:26px; letter-spacing:1px; }
+  .date { color:var(--muted); font-size:14px; min-height:20px; }
+  .bar { display:flex; gap:10px; margin-top:16px; }
+  .bar button { flex:1; border:1px solid var(--line); background:var(--panel); color:var(--ivory);
+    border-radius:12px; padding:11px 8px; font:inherit; font-size:14px; font-weight:700; }
+  .bar button:active { background:#2F1E14; }
+  .status { margin:56px 0; text-align:center; color:var(--muted); font-size:14px; line-height:1.9; }
+  .spin { width:34px; height:34px; margin:0 auto 14px; border:3px solid var(--line); border-top-color:var(--gold);
+    border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  .hint { margin:18px 0 0; color:var(--muted); font-size:13px; line-height:1.7; }
+  .hint b { color:var(--goldHi); }
+  .card { margin-top:14px; background:var(--panel); border-radius:16px; padding:10px; }
+  .card .cap { color:var(--muted); font-size:12px; padding:2px 4px 8px; }
+  .card img { width:100%; display:block; border-radius:10px; }
+  .dl { display:block; width:100%; margin-top:10px; padding:13px; border:0; border-radius:12px;
+    background:var(--cin); color:#fff; font:inherit; font-size:15px; font-weight:700; text-align:center; text-decoration:none; }
+  .live { color:var(--dim); font-size:12px; margin-top:4px; min-height:16px; }
+  .live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--ok);
+    margin-right:6px; vertical-align:1px; opacity:.85; }
+  .live:empty::before { display:none; }
+  .err { color:var(--goldHi); }
+  .err button { margin-top:14px; border:0; border-radius:10px; padding:10px 18px; background:var(--cin); color:#fff; font:inherit; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label">祭 改 名 單</div>
+  <h1>名單圖片</h1>
+  <div class="date" id="date"></div>
+  <div class="live" id="live"></div>
+  <div class="bar" id="bar" hidden>
+    <button type="button" id="reload">重新整理</button>
+    <button type="button" id="external" hidden>用瀏覽器開啟</button>
+  </div>
+  <div class="status" id="status"><div class="spin"></div>名單讀取中…</div>
+  <div id="list"></div>
+</div>
+
+<script>
+  // ===== 設定 =====
+  const LIFF_ID = "";  // 建立 LIFF 後填入 LIFF ID（例如 2007416974-xxxxxxxx）；留空也能當一般網頁使用
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWIZ3ID5K9PNgSJ20wwMZOiMIQ4dcDGm8M8FIU-u8sRqrzGdomM74OEREGPt2Fgxz8Og/exec";
+
+  const C = { bg:"#170E09", panel:"#241710", header:"#2C1A11", line:"#4A3320", ivory:"#F5E9D0", muted:"#B89D78",
+              dim:"#7D6A55", gold:"#E0B040", goldHi:"#F2C85B", cinDeep:"#7A2A1C", ok:"#B9DDB0" };
+  const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const W = 720, H = 405, SCALE = 2.2;          // 圖片 1584 × 891
+  const ROWS_PER_COL = 13, ROWS_PER_PAGE = ROWS_PER_COL * 2;
+  const AUTO_REFRESH_SEC = 20;                  // 自動更新間隔（秒）：名單有變動才重畫
+
+  const $ = id => document.getElementById(id);
+
+  // ===== 繪圖工具 =====
+  function newCanvas() {
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
+    const g = cv.getContext("2d");
+    g.scale(SCALE, SCALE);
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.textBaseline = "middle";
+    return { cv, g };
+  }
+  function rect(g, x, y, w, h, color, r) {
+    g.fillStyle = color;
+    g.beginPath();
+    if (r) { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+             g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    else g.rect(x, y, w, h);
+    g.fill();
+  }
+  function setFont(g, size, bold) { g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; }
+  function fit(g, str, maxW) {
+    str = String(str || "");
+    if (!maxW || g.measureText(str).width <= maxW) return str;
+    while (str.length > 1 && g.measureText(str + "…").width > maxW) str = str.slice(0, -1);
+    return str + "…";
+  }
+  // 由左往右畫一段文字，回傳結束的 x
+  function txt(g, str, x, y, size, color, o) {
+    o = o || {};
+    setFont(g, size, o.bold);
+    const s = fit(g, str, o.maxW);
+    g.fillStyle = color; g.textAlign = o.align || "left";
+    g.fillText(s, x, y);
+    return x + g.measureText(s).width;
+  }
+  // 由右往左畫多段文字（右對齊）
+  function txtRight(g, runs, xRight, y) {
+    let x = xRight;
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const r = runs[i]; setFont(g, r.size, r.bold);
+      g.fillStyle = r.color; g.textAlign = "right"; g.fillText(r.text, x, y);
+      x -= g.measureText(r.text).width;
+    }
+  }
+  const money = n => "$" + Number(n).toLocaleString("en-US");
+
+  // ===== 第 1 張：總覽 =====
+  function drawSummary(d, listPages) {
+    const { cv, g } = newCanvas();
+    rect(g, 0, 0, 210, H, C.header);
+    txt(g, "祭 改 名 單", 23, 28, 9, C.gold, { bold: true });
+    txt(g, "報名列表", 23, 54, 24, C.ivory, { bold: true });
+    rect(g, 23, 80, 166, 24, C.cinDeep, 6);
+    txt(g, d.dateText, 32, 92, 9, C.ivory, { bold: true, maxW: 150 });
+
+    [["祭改人數", d.people, "人"], ["祭改份數", d.qty, "份"]].forEach(([label, value, unit], i) => {
+      const x = 23 + i * 86;
+      rect(g, x, 116, 80, 64, C.panel, 8);
+      txt(g, label, x + 40, 134, 8, C.muted, { align: "center" });
+      setFont(g, 20, true); const vw = g.measureText(String(value)).width;
+      setFont(g, 8, false); const uw = g.measureText(" " + unit).width;
+      const sx = x + 40 - (vw + uw) / 2;
+      const ex = txt(g, String(value), sx, 158, 20, C.goldHi, { bold: true });
+      txt(g, " " + unit, ex, 160, 8, C.dim);
+    });
+    txt(g, `名單共 ${d.rows.length} 筆`, 23, 212, 10, C.ivory, { bold: true });
+    txt(g, `詳見後續 ${listPages} 張名單圖片`, 23, 230, 8, C.muted);
+    txt(g, `產生時間 ${d.generatedAt}`, 23, 385, 7, C.dim);
+
+    const card = (x, w, title, rows, note) => {
+      rect(g, x, 14, w, 377, C.panel);
+      txt(g, title, x + 14, 35, 12, C.gold, { bold: true });
+      rect(g, x + 14, 52, w - 28, 0.8, C.line);
+      rows.forEach((r, i) => {
+        const y = 58 + i * 38, cy = y + 19;
+        txt(g, r.left, x + 14, cy, 13, C.ivory, { bold: true, maxW: w - 120 });
+        txtRight(g, r.right, x + w - 14, cy);
+        if (i < rows.length - 1) rect(g, x + 14, y + 38 - 0.3, w - 28, 0.6, C.line);
+      });
+      if (note) txt(g, note, x + 14, 14 + 377 - 16, 8, C.dim, { maxW: w - 28 });
+    };
+    card(222, 236, "項目統計", d.items.slice(0, 8).map(it => ({
+      left: it.name,
+      right: [{ text: String(it.qty), size: 18, bold: true, color: C.goldHi }, { text: " 份", size: 9, color: C.dim }]
+    })), d.items.length ? "" : "目前無報名資料");
+    card(470, 238, "金紙費用參考", d.prices.slice(0, 8).map(p => ({
+      left: p.name,
+      right: [{ text: money(p.price), size: 14, bold: true, color: C.goldHi }]
+    })), d.hasUnknown ? "＋ 為部分項目，需洽詢費用" : "");
+    return cv;
+  }
+
+  // ===== 第 2 張起：名單 =====
+  function drawList(d, pageIndex, totalPages) {
+    const { cv, g } = newCanvas();
+    rect(g, 0, 0, W, 50, C.header);
+    const ex = txt(g, "祭改名單", 20, 25, 16, C.ivory, { bold: true });
+    txt(g, `  第 ${pageIndex + 1} / ${totalPages} 張`, ex, 27, 10, C.gold, { bold: true });
+    rect(g, 520, 13, 186, 24, C.cinDeep, 6);
+    txt(g, d.dateText, 613, 25, 9, C.ivory, { bold: true, align: "center", maxW: 170 });
+
+    const rows = d.rows.slice(pageIndex * ROWS_PER_PAGE, (pageIndex + 1) * ROWS_PER_PAGE);
+    const top = 62, colW = 340, rowH = (H - top - 24) / ROWS_PER_COL;
+    for (let c = 0; c < 2; c++) {
+      const colRows = rows.slice(c * ROWS_PER_COL, (c + 1) * ROWS_PER_COL);
+      if (!colRows.length) continue;
+      const colX = 14 + c * (colW + 12);
+      rect(g, colX, top, colW, 10 + colRows.length * rowH, C.panel);
+      colRows.forEach((r, i) => {
+        const no = pageIndex * ROWS_PER_PAGE + c * ROWS_PER_COL + i + 1;
+        const y = top + 5 + i * rowH, cy = y + rowH / 2;
+        let x = txt(g, String(no), colX + 12, cy + 1, 9, C.ivory, { bold: true });
+        x = txt(g, r.name, x + 6, cy, 12, C.ivory, { bold: true, maxW: 90 });
+        let priceW = 0;
+        if (r.price) { setFont(g, 10.5, false); priceW = g.measureText(r.price).width; }
+        txt(g, r.item, x + 8, cy + 1, 10, C.gold, { maxW: colX + colW - 14 - priceW - 12 - (x + 8) });
+        if (r.price) txt(g, r.price, colX + colW - 14, cy + 1, 10.5, C.ok, { align: "right" });
+        if (i < colRows.length - 1) rect(g, colX + 12, y + rowH - 0.3, colW - 24, 0.6, C.line);
+      });
+    }
+    return cv;
+  }
+
+  // ===== 流程 =====
+  function showError(msg) {
+    $("status").className = "status err";
+    $("status").innerHTML = "";
+    $("status").appendChild(document.createTextNode(msg));
+    const b = document.createElement("button"); b.textContent = "重新整理"; b.onclick = () => run();
+    $("status").appendChild(document.createElement("br")); $("status").appendChild(b);
+  }
+
+  async function fetchData() {
+    const res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "listImageData" }) });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || "讀取名單失敗");
+    return json.data;
+  }
+
+  async function waitFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const t = new Promise(r => setTimeout(r, 2500));
+    await Promise.race([Promise.all([
+      document.fonts.load(`700 20px "Noto Sans TC"`, "祭改名單0123"),
+      document.fonts.load(`400 20px "Noto Sans TC"`, "祭改名單0123")
+    ]), t]);
+  }
+
+  function fileName(i) {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    return `jigai-list-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${i + 1}.png`;
+  }
+
+  function addCard(cv, i, caption) {
+    const card = document.createElement("div"); card.className = "card";
+    const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = caption;
+    const img = new Image(); img.alt = caption; img.src = cv.toDataURL("image/png");
+    const a = document.createElement("a"); a.className = "dl"; a.textContent = "下載" + caption;
+    a.href = img.src; a.download = fileName(i);
+    card.append(cap, img, a);
+    $("list").appendChild(card);
+  }
+
+  let lastKey = "", busy = false;
+
+  function render(d) {
+    $("list").innerHTML = "";
+    $("date").textContent = d.dateText || "";
+    if (!d.rows.length) { $("status").hidden = false; $("status").className = "status"; $("status").textContent = "目前無報名資料"; return; }
+    const listPages = Math.max(1, Math.ceil(d.rows.length / ROWS_PER_PAGE));
+    $("status").hidden = true;
+    const hint = document.createElement("div"); hint.className = "hint";
+    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。<b>長按圖片</b>即可儲存到相簿，或按下方「下載」。";
+    $("list").appendChild(hint);
+    addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
+    for (let p = 0; p < listPages; p++) addCard(drawList(d, p, listPages), p + 1, `第 ${p + 2} 張・名單 ${p + 1}/${listPages}`);
+  }
+
+  function stamp() {
+    const t = new Date(), p = n => String(n).padStart(2, "0");
+    $("live").textContent = `自動更新中 · 最後更新 ${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}`;
+  }
+
+  // silent = true：背景自動更新，不顯示讀取畫面；名單沒變動就不重畫
+  async function run(silent) {
+    if (busy) return; busy = true;
+    if (silent !== true) {
+      $("list").innerHTML = "";
+      $("status").className = "status";
+      $("status").innerHTML = '<div class="spin"></div>名單讀取中…';
+      $("status").hidden = false;
+      lastKey = "";
+    }
+    try {
+      const [d] = await Promise.all([fetchData(), silent === true ? null : waitFonts()]);
+      const key = JSON.stringify([d.dateText, d.rows, d.prices]);   // 不含產生時間，名單相同就不重畫
+      if (key !== lastKey) { lastKey = key; render(d); }
+      stamp();
+    } catch (err) {
+      if (silent !== true) showError("讀取失敗：" + (err && err.message ? err.message : err));
+    } finally { busy = false; }
+  }
+
+  async function init() {
+    $("reload").onclick = () => run();
+    if (LIFF_ID && window.liff) {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (liff.isInClient()) {
+          // LINE 內建瀏覽器的「下載」可能無效：提供用手機瀏覽器開啟
+          $("external").hidden = false;
+          $("external").onclick = () => liff.openWindow({ url: location.href, external: true });
+        }
+      } catch (e) { /* LIFF 初始化失敗時仍可當一般網頁使用 */ }
+    }
+    $("bar").hidden = false;
+    run();
+    // 自動更新：每隔一段時間、以及回到這個畫面時，背景重新讀取名單
+    setInterval(() => { if (!document.hidden) run(true); }, AUTO_REFRESH_SEC * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) run(true); });
+  }
+  init();
+</script>
+</body>
+</html>
