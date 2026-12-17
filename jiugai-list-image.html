@@ -118,7 +118,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="ver">版本 2026-12-17 v12</div>
+<div class="ver">版本 2026-12-17 v13</div>
 
 <script>
   // ===== 設定 =====
@@ -340,8 +340,7 @@
     const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = caption;
     const img = new Image(); img.alt = caption; img.src = cv.toDataURL("image/png");
     if (IN_LINE) {
-      const tip = document.createElement("div"); tip.className = "press"; tip.textContent = "長按圖片 →「儲存到照片」";
-      card.append(cap, img, tip);
+      card.append(cap, img);   // LINE 內不顯示下載按鈕與提示
     } else {
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "dl";
       btn.textContent = "下載" + caption;
@@ -420,7 +419,7 @@
     const listPages = Math.max(1, Math.ceil(ROWS.length / ROWS_PER_PAGE));
     const hint = document.createElement("div"); hint.className = "hint";
     hint.innerHTML = IN_LINE
-      ? "共 " + (listPages + 1) + " 張圖片。<b>長按圖片</b>，選「儲存到照片」即可存到手機。"
+      ? "共 " + (listPages + 1) + " 張圖片。"
       : "共 " + (listPages + 1) + " 張圖片。按上方<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
     $("list").appendChild(hint);
     addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
