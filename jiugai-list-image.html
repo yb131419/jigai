@@ -30,6 +30,7 @@
     background:rgba(36,23,16,.96); border:1px solid var(--line); color:var(--ivory); padding:10px 16px; border-radius:999px;
     font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
   .toast.show { opacity:1; }
+  .ver { text-align:center; color:var(--dim); font-size:11px; padding:0 0 calc(18px + env(safe-area-inset-bottom)); }
   .status { margin:56px 0; text-align:center; color:var(--muted); font-size:14px; line-height:1.9; }
   .spin { width:34px; height:34px; margin:0 auto 14px; border:3px solid var(--line); border-top-color:var(--gold);
     border-radius:50%; animation:spin 1s linear infinite; }
@@ -64,6 +65,7 @@
   <div id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ver">版本 2026-12-17 v3</div>
 
 <script>
   // ===== 設定 =====
@@ -242,10 +244,14 @@
   }
 
   // LINE 內：改用手機瀏覽器開啟同一頁，開啟後按一下即可下載
+  let liffReady = false;
   function openInBrowser(which) {
     const url = location.origin + location.pathname + "?dl=" + which;
-    if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true });
-    else location.href = url;
+    try {
+      if (liffReady && liff.isInClient()) { liff.openWindow({ url, external: true }); return; }
+    } catch (e) { /* 改用下方方式 */ }
+    // LIFF 未就緒時：網址加上 openExternalBrowser=1，LINE 會改用手機瀏覽器開啟
+    location.href = url + "&openExternalBrowser=1";
   }
 
   function saveByLink(img) {
@@ -257,7 +263,11 @@
 
   // which：圖片索引，或 "all"
   async function download(which) {
-    if (IN_LINE) { toast("改用瀏覽器開啟，即可下載"); openInBrowser(which); return; }
+    if (IN_LINE) {
+      toast("正在改用瀏覽器開啟…若沒有跳轉，請長按圖片儲存");
+      setTimeout(() => openInBrowser(which), 300);
+      return;
+    }
     const list = which === "all" ? IMAGES : [IMAGES[which]].filter(Boolean);
     if (!list.length) return;
     const files = list.map(x => new File([x.blob], x.name, { type: "image/png" }));
@@ -332,6 +342,7 @@
     if (LIFF_ID && window.liff) {
       try {
         await liff.init({ liffId: LIFF_ID });
+        liffReady = true;
       } catch (e) { /* LIFF 初始化失敗時仍可當一般網頁使用 */ }
     }
     $("bar").hidden = false;
