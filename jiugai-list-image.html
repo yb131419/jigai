@@ -47,6 +47,39 @@
   .live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--ok);
     margin-right:6px; vertical-align:1px; opacity:.85; }
   .live:empty::before { display:none; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .stat { background:var(--panel); border-radius:14px; padding:12px 14px; }
+  .stat .l { color:var(--muted); font-size:13px; }
+  .stat .v { color:var(--goldHi); font-size:28px; font-weight:700; line-height:1.2; margin-top:2px; }
+  .stat .v small { color:var(--dim); font-size:13px; font-weight:400; margin-left:4px; }
+  .tabs { display:flex; gap:6px; margin-top:16px; padding:4px; background:var(--panel); border-radius:14px; }
+  .tab { flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-size:15px; font-weight:700;
+    padding:10px; border-radius:10px; }
+  .tab.on { background:var(--header); color:var(--goldHi); box-shadow:inset 0 0 0 1px var(--line); }
+  .search { margin-top:14px; }
+  .search input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel);
+    color:var(--ivory); font:inherit; font-size:16px; outline:none; }
+  .search input::placeholder { color:var(--dim); }
+  .search input:focus { border-color:var(--gold); }
+  .rows { margin-top:12px; background:var(--panel); border-radius:16px; padding:4px 16px; touch-action:pan-y; }
+  .row { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .no { flex:0 0 30px; height:30px; border-radius:50%; background:var(--header); color:var(--ivory);
+    font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .who { flex:1; min-width:0; }
+  .nm { font-size:19px; font-weight:700; letter-spacing:.5px; }
+  .it { color:var(--gold); font-size:15px; margin-top:2px; word-break:break-all; }
+  .pr { color:var(--ok); font-size:16px; font-weight:700; white-space:nowrap; }
+  .empty { color:var(--muted); text-align:center; padding:30px 0; font-size:14px; }
+  .pager { display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .pager button { flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ivory);
+    border-radius:12px; padding:12px 14px; font:inherit; font-size:15px; font-weight:700; }
+  .pager button:disabled { opacity:.35; }
+  .pinfo { flex:1; text-align:center; color:var(--muted); font-size:14px; }
+  .pinfo b { color:var(--goldHi); font-size:18px; }
+  .dots { display:flex; justify-content:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:var(--line); }
+  .dots i.on { background:var(--gold); }
   .err { color:var(--goldHi); }
   .err button { margin-top:14px; border:0; border-radius:10px; padding:10px 18px; background:var(--cin); color:#fff; font:inherit; font-weight:700; }
 </style>
@@ -62,10 +95,28 @@
     <button type="button" id="dlAll" class="primary" hidden>全部下載</button>
   </div>
   <div class="status" id="status"><div class="spin"></div>名單讀取中…</div>
-  <div id="list"></div>
+  <div id="main" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-tab="names" role="tab">名單</button>
+      <button type="button" class="tab" data-tab="images" role="tab">圖片下載</button>
+    </div>
+    <section id="namesView">
+      <div class="search"><input id="q" type="search" placeholder="搜尋姓名或項目" autocomplete="off"></div>
+      <div class="pager" id="pager">
+        <button type="button" id="prev" aria-label="上一頁">‹ 上一頁</button>
+        <div class="pinfo"><b id="pnum">1</b> / <span id="ptotal">1</span><div class="dots" id="dots"></div></div>
+        <button type="button" id="next" aria-label="下一頁">下一頁 ›</button>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+    <section id="imagesView" hidden>
+      <div id="list"></div>
+    </section>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="ver">版本 2026-12-17 v4</div>
+<div class="ver">版本 2026-12-17 v6</div>
 
 <script>
   // ===== 設定 =====
@@ -296,18 +347,73 @@
 
   let lastKey = "", busy = false;
 
+  // ===== 名單分頁 =====
+  const PAGE_SIZE = 10;
+  let ROWS = [], VIEW = [], page = 0;
+
+  function renderStats(d) {
+    $("stats").innerHTML = "";
+    [["祭改人數", d.people, "人"], ["祭改份數", d.qty, "份"]].forEach(([l, v, u]) => {
+      const box = document.createElement("div"); box.className = "stat";
+      const ll = document.createElement("div"); ll.className = "l"; ll.textContent = l;
+      const vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
+      const sm = document.createElement("small"); sm.textContent = u; vv.appendChild(sm);
+      box.append(ll, vv); $("stats").appendChild(box);
+    });
+  }
+
+  function applyFilter() {
+    const q = $("q").value.trim();
+    VIEW = ROWS.map((r, i) => Object.assign({ no: i + 1 }, r))
+               .filter(r => !q || r.name.includes(q) || r.item.includes(q));
+  }
+
+  function renderPage() {
+    const total = Math.max(1, Math.ceil(VIEW.length / PAGE_SIZE));
+    page = Math.min(Math.max(page, 0), total - 1);
+    const box = $("rows"); box.innerHTML = "";
+    const part = VIEW.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    if (!part.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "找不到符合的名單"; box.appendChild(e); }
+    part.forEach(r => {
+      const row = document.createElement("div"); row.className = "row";
+      const no = document.createElement("div"); no.className = "no"; no.textContent = r.no;
+      const who = document.createElement("div"); who.className = "who";
+      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = r.name;
+      const it = document.createElement("div"); it.className = "it"; it.textContent = r.item;
+      who.append(nm, it);
+      const pr = document.createElement("div"); pr.className = "pr"; pr.textContent = r.price || "";
+      row.append(no, who, pr); box.appendChild(row);
+    });
+    $("pnum").textContent = page + 1; $("ptotal").textContent = total;
+    $("prev").disabled = page === 0; $("next").disabled = page >= total - 1;
+    $("dots").innerHTML = total > 1 && total <= 15 ? Array.from({ length: total }, (_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("") : "";
+    $("pager").hidden = VIEW.length <= PAGE_SIZE && page === 0;
+  }
+
+  function go(delta) { page += delta; renderPage(); $("pager").scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+  function setTab(name) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === name));
+    $("namesView").hidden = name !== "names"; $("imagesView").hidden = name !== "images";
+    $("dlAll").hidden = name !== "images" || !ROWS.length;
+  }
+
   function render(d) {
     $("list").innerHTML = "";
     IMAGES = [];
     $("date").textContent = d.dateText || "";
-    if (!d.rows.length) { $("status").hidden = false; $("status").className = "status"; $("status").textContent = "目前無報名資料"; return; }
-    const listPages = Math.max(1, Math.ceil(d.rows.length / ROWS_PER_PAGE));
-    $("status").hidden = true;
+    ROWS = d.rows || [];
+    if (!ROWS.length) { $("main").hidden = true; $("status").hidden = false; $("status").className = "status"; $("status").textContent = "目前無報名資料"; return; }
+    $("status").hidden = true; $("main").hidden = false;
+    renderStats(d);
+    applyFilter(); renderPage();           // 自動更新時保留目前頁數
+    const listPages = Math.max(1, Math.ceil(ROWS.length / ROWS_PER_PAGE));
     const hint = document.createElement("div"); hint.className = "hint";
-    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。按<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
+    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。按上方<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
     $("list").appendChild(hint);
     addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
     for (let p = 0; p < listPages; p++) addCard(drawList(d, p, listPages), p + 1, `第 ${p + 2} 張・名單 ${p + 1}/${listPages}`);
+    setTab(document.querySelector(".tab.on").dataset.tab);
   }
 
   function stamp() {
@@ -329,7 +435,6 @@
       const [d] = await Promise.all([fetchData(), silent === true ? null : waitFonts()]);
       const key = JSON.stringify([d.dateText, d.rows, d.prices]);   // 不含產生時間，名單相同就不重畫
       if (key !== lastKey) { lastKey = key; render(d); }
-      $("dlAll").hidden = !d.rows.length;
       stamp();
     } catch (err) {
       if (silent !== true) showError("讀取失敗：" + (err && err.message ? err.message : err));
@@ -339,6 +444,20 @@
   async function init() {
     $("reload").onclick = () => run();
     $("dlAll").onclick = () => download("all");
+    document.querySelectorAll(".tab").forEach(t => t.onclick = () => setTab(t.dataset.tab));
+    $("prev").onclick = () => go(-1);
+    $("next").onclick = () => go(1);
+    $("q").addEventListener("input", () => { page = 0; applyFilter(); renderPage(); });
+    // 左右滑動切換頁
+    let sx = 0, sy = 0;
+    $("rows").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    $("rows").addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0 && !$("next").disabled) go(1);
+        if (dx > 0 && !$("prev").disabled) go(-1);
+      }
+    }, { passive: true });
     if (LIFF_ID && window.liff) {
       try {
         await liff.init({ liffId: LIFF_ID });
@@ -347,6 +466,7 @@
     }
     $("bar").hidden = false;
     // 從 LINE 跳轉到手機瀏覽器時，提示按一下即可下載（瀏覽器規定下載必須由手指點擊觸發）
+    if (/[?&]dl=/.test(location.search)) setTab("images");
     if (/[?&]dl=/.test(location.search)) setTimeout(() => toast("點「全部下載」或各張「下載」即可儲存"), 1200);
     run();
     // 自動更新：每隔一段時間、以及回到這個畫面時，背景重新讀取名單
