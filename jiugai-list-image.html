@@ -65,7 +65,7 @@
   <div id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="ver">版本 2026-12-17 v3</div>
+<div class="ver">版本 2026-12-17 v4</div>
 
 <script>
   // ===== 設定 =====
@@ -244,7 +244,7 @@
   }
 
   // LINE 內：改用手機瀏覽器開啟同一頁，開啟後按一下即可下載
-  let liffReady = false;
+  let liffReady = false, liffError = "未設定";
   function openInBrowser(which) {
     const url = location.origin + location.pathname + "?dl=" + which;
     try {
@@ -264,8 +264,8 @@
   // which：圖片索引，或 "all"
   async function download(which) {
     if (IN_LINE) {
-      toast("正在改用瀏覽器開啟…若沒有跳轉，請長按圖片儲存");
-      setTimeout(() => openInBrowser(which), 300);
+      openInBrowser(which);   // 必須在點擊當下立即呼叫，延遲會被 iPhone 擋下
+      toast(liffReady ? "正在改用瀏覽器開啟…" : "LIFF 未啟動（" + liffError + "），請長按圖片儲存");
       return;
     }
     const list = which === "all" ? IMAGES : [IMAGES[which]].filter(Boolean);
@@ -343,7 +343,7 @@
       try {
         await liff.init({ liffId: LIFF_ID });
         liffReady = true;
-      } catch (e) { /* LIFF 初始化失敗時仍可當一般網頁使用 */ }
+      } catch (e) { liffError = (e && (e.code || e.message)) || "初始化失敗"; /* 仍可當一般網頁使用 */ }
     }
     $("bar").hidden = false;
     // 從 LINE 跳轉到手機瀏覽器時，提示按一下即可下載（瀏覽器規定下載必須由手指點擊觸發）
