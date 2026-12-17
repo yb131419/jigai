@@ -25,6 +25,11 @@
   .bar button { flex:1; border:1px solid var(--line); background:var(--panel); color:var(--ivory);
     border-radius:12px; padding:11px 8px; font:inherit; font-size:14px; font-weight:700; }
   .bar button:active { background:#2F1E14; }
+  .bar button.primary { background:var(--cin); border-color:var(--cin); color:#fff; }
+  .toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    background:rgba(36,23,16,.96); border:1px solid var(--line); color:var(--ivory); padding:10px 16px; border-radius:999px;
+    font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+  .toast.show { opacity:1; }
   .status { margin:56px 0; text-align:center; color:var(--muted); font-size:14px; line-height:1.9; }
   .spin { width:34px; height:34px; margin:0 auto 14px; border:3px solid var(--line); border-top-color:var(--gold);
     border-radius:50%; animation:spin 1s linear infinite; }
@@ -53,11 +58,12 @@
   <div class="live" id="live"></div>
   <div class="bar" id="bar" hidden>
     <button type="button" id="reload">重新整理</button>
-    <button type="button" id="external" hidden>用瀏覽器開啟</button>
+    <button type="button" id="dlAll" class="primary" hidden>全部下載</button>
   </div>
   <div class="status" id="status"><div class="spin"></div>名單讀取中…</div>
   <div id="list"></div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
   // ===== 設定 =====
@@ -225,26 +231,70 @@
     return `jigai-list-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${i + 1}.png`;
   }
 
+  // ===== 下載 =====
+  // 目前畫好的圖片：[{ blob, name }]
+  let IMAGES = [];
+  const IN_LINE = /\bLine\//i.test(navigator.userAgent);   // LINE 內建瀏覽器無法下載檔案
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  // LINE 內：改用手機瀏覽器開啟同一頁，開啟後按一下即可下載
+  function openInBrowser(which) {
+    const url = location.origin + location.pathname + "?dl=" + which;
+    if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true });
+    else location.href = url;
+  }
+
+  function saveByLink(img) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(img.blob); a.download = img.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+  }
+
+  // which：圖片索引，或 "all"
+  async function download(which) {
+    if (IN_LINE) { toast("改用瀏覽器開啟，即可下載"); openInBrowser(which); return; }
+    const list = which === "all" ? IMAGES : [IMAGES[which]].filter(Boolean);
+    if (!list.length) return;
+    const files = list.map(x => new File([x.blob], x.name, { type: "image/png" }));
+    // iPhone / Android：用系統分享選單，可直接「儲存影像」到相簿
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    // 電腦或不支援分享時：直接下載檔案
+    list.forEach((x, k) => setTimeout(() => saveByLink(x), k * 400));
+    toast(list.length > 1 ? `已下載 ${list.length} 張圖片` : "已下載圖片");
+  }
+
   function addCard(cv, i, caption) {
     const card = document.createElement("div"); card.className = "card";
     const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = caption;
     const img = new Image(); img.alt = caption; img.src = cv.toDataURL("image/png");
-    const a = document.createElement("a"); a.className = "dl"; a.textContent = "下載" + caption;
-    a.href = img.src; a.download = fileName(i);
-    card.append(cap, img, a);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "dl";
+    btn.textContent = "下載" + caption;
+    btn.onclick = () => download(i);
+    card.append(cap, img, btn);
     $("list").appendChild(card);
+    IMAGES[i] = { blob: null, name: fileName(i) };
+    cv.toBlob(b => { IMAGES[i].blob = b; }, "image/png");
   }
 
   let lastKey = "", busy = false;
 
   function render(d) {
     $("list").innerHTML = "";
+    IMAGES = [];
     $("date").textContent = d.dateText || "";
     if (!d.rows.length) { $("status").hidden = false; $("status").className = "status"; $("status").textContent = "目前無報名資料"; return; }
     const listPages = Math.max(1, Math.ceil(d.rows.length / ROWS_PER_PAGE));
     $("status").hidden = true;
     const hint = document.createElement("div"); hint.className = "hint";
-    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。<b>長按圖片</b>即可儲存到相簿，或按下方「下載」。";
+    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。按<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
     $("list").appendChild(hint);
     addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
     for (let p = 0; p < listPages; p++) addCard(drawList(d, p, listPages), p + 1, `第 ${p + 2} 張・名單 ${p + 1}/${listPages}`);
@@ -269,6 +319,7 @@
       const [d] = await Promise.all([fetchData(), silent === true ? null : waitFonts()]);
       const key = JSON.stringify([d.dateText, d.rows, d.prices]);   // 不含產生時間，名單相同就不重畫
       if (key !== lastKey) { lastKey = key; render(d); }
+      $("dlAll").hidden = !d.rows.length;
       stamp();
     } catch (err) {
       if (silent !== true) showError("讀取失敗：" + (err && err.message ? err.message : err));
@@ -277,17 +328,15 @@
 
   async function init() {
     $("reload").onclick = () => run();
+    $("dlAll").onclick = () => download("all");
     if (LIFF_ID && window.liff) {
       try {
         await liff.init({ liffId: LIFF_ID });
-        if (liff.isInClient()) {
-          // LINE 內建瀏覽器的「下載」可能無效：提供用手機瀏覽器開啟
-          $("external").hidden = false;
-          $("external").onclick = () => liff.openWindow({ url: location.href, external: true });
-        }
       } catch (e) { /* LIFF 初始化失敗時仍可當一般網頁使用 */ }
     }
     $("bar").hidden = false;
+    // 從 LINE 跳轉到手機瀏覽器時，提示按一下即可下載（瀏覽器規定下載必須由手指點擊觸發）
+    if (/[?&]dl=/.test(location.search)) setTimeout(() => toast("點「全部下載」或各張「下載」即可儲存"), 1200);
     run();
     // 自動更新：每隔一段時間、以及回到這個畫面時，背景重新讀取名單
     setInterval(() => { if (!document.hidden) run(true); }, AUTO_REFRESH_SEC * 1000);
