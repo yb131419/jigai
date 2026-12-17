@@ -40,7 +40,9 @@
   .hint b { color:var(--goldHi); }
   .card { margin-top:14px; background:var(--panel); border-radius:16px; padding:10px; }
   .card .cap { color:var(--muted); font-size:12px; padding:2px 4px 8px; }
-  .card img { width:100%; display:block; border-radius:10px; }
+  .card img { width:100%; display:block; border-radius:10px; -webkit-touch-callout:default; user-select:auto; }
+  .press { margin-top:10px; padding:11px; border-radius:12px; border:1px dashed var(--line); color:var(--goldHi);
+    text-align:center; font-size:14px; font-weight:700; }
   .dl { display:block; width:100%; margin-top:10px; padding:13px; border:0; border-radius:12px;
     background:var(--cin); color:#fff; font:inherit; font-size:15px; font-weight:700; text-align:center; text-decoration:none; }
   .live { color:var(--dim); font-size:12px; margin-top:4px; min-height:16px; }
@@ -116,7 +118,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="ver">版本 2026-12-17 v6</div>
+<div class="ver">版本 2026-12-17 v8</div>
 
 <script>
   // ===== 設定 =====
@@ -336,10 +338,15 @@
     const card = document.createElement("div"); card.className = "card";
     const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = caption;
     const img = new Image(); img.alt = caption; img.src = cv.toDataURL("image/png");
-    const btn = document.createElement("button"); btn.type = "button"; btn.className = "dl";
-    btn.textContent = "下載" + caption;
-    btn.onclick = () => download(i);
-    card.append(cap, img, btn);
+    if (IN_LINE) {
+      const tip = document.createElement("div"); tip.className = "press"; tip.textContent = "長按圖片 →「儲存到照片」";
+      card.append(cap, img, tip);
+    } else {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "dl";
+      btn.textContent = "下載" + caption;
+      btn.onclick = () => download(i);
+      card.append(cap, img, btn);
+    }
     $("list").appendChild(card);
     IMAGES[i] = { blob: null, name: fileName(i) };
     cv.toBlob(b => { IMAGES[i].blob = b; }, "image/png");
@@ -364,7 +371,9 @@
 
   function applyFilter() {
     const q = $("q").value.trim();
+    // 最新報名排在最上面（編號維持報名順序，最新的編號最大）
     VIEW = ROWS.map((r, i) => Object.assign({ no: i + 1 }, r))
+               .reverse()
                .filter(r => !q || r.name.includes(q) || r.item.includes(q));
   }
 
@@ -395,7 +404,7 @@
   function setTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === name));
     $("namesView").hidden = name !== "names"; $("imagesView").hidden = name !== "images";
-    $("dlAll").hidden = name !== "images" || !ROWS.length;
+    $("dlAll").hidden = IN_LINE || name !== "images" || !ROWS.length;   // LINE 內無法下載，不顯示
   }
 
   function render(d) {
@@ -409,7 +418,9 @@
     applyFilter(); renderPage();           // 自動更新時保留目前頁數
     const listPages = Math.max(1, Math.ceil(ROWS.length / ROWS_PER_PAGE));
     const hint = document.createElement("div"); hint.className = "hint";
-    hint.innerHTML = "共 " + (listPages + 1) + " 張圖片。按上方<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
+    hint.innerHTML = IN_LINE
+      ? "共 " + (listPages + 1) + " 張圖片。<b>長按圖片</b>，選「儲存到照片」即可存到手機。"
+      : "共 " + (listPages + 1) + " 張圖片。按上方<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
     $("list").appendChild(hint);
     addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
     for (let p = 0; p < listPages; p++) addCard(drawList(d, p, listPages), p + 1, `第 ${p + 2} 張・名單 ${p + 1}/${listPages}`);
