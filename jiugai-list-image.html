@@ -118,7 +118,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="ver">版本 2026-12-17 v8</div>
+<div class="ver">版本 2026-12-17 v12</div>
 
 <script>
   // ===== 設定 =====
@@ -129,7 +129,7 @@
               dim:"#7D6A55", gold:"#E0B040", goldHi:"#F2C85B", cinDeep:"#7A2A1C", ok:"#B9DDB0" };
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   const W = 720, H = 405, SCALE = 2.2;          // 圖片 1584 × 891
-  const ROWS_PER_COL = 13, ROWS_PER_PAGE = ROWS_PER_COL * 2;
+  const ROWS_PER_COL = 10, ROWS_PER_PAGE = ROWS_PER_COL * 2;   // 每張名單圖 20 筆
   const AUTO_REFRESH_SEC = 20;                  // 自動更新間隔（秒）：名單有變動才重畫
 
   const $ = id => document.getElementById(id);
@@ -242,14 +242,14 @@
       const colX = 14 + c * (colW + 12);
       rect(g, colX, top, colW, 10 + colRows.length * rowH, C.panel);
       colRows.forEach((r, i) => {
-        const no = pageIndex * ROWS_PER_PAGE + c * ROWS_PER_COL + i + 1;
+        const no = r.no || (pageIndex * ROWS_PER_PAGE + c * ROWS_PER_COL + i + 1);
         const y = top + 5 + i * rowH, cy = y + rowH / 2;
-        let x = txt(g, String(no), colX + 12, cy + 1, 9, C.ivory, { bold: true });
-        x = txt(g, r.name, x + 6, cy, 12, C.ivory, { bold: true, maxW: 90 });
+        let x = txt(g, String(no), colX + 12, cy + 1, 11.5, C.ivory, { bold: true });
+        x = txt(g, r.name, x + 7, cy, 15, C.ivory, { bold: true, maxW: 110 });
         let priceW = 0;
-        if (r.price) { setFont(g, 10.5, false); priceW = g.measureText(r.price).width; }
-        txt(g, r.item, x + 8, cy + 1, 10, C.gold, { maxW: colX + colW - 14 - priceW - 12 - (x + 8) });
-        if (r.price) txt(g, r.price, colX + colW - 14, cy + 1, 10.5, C.ok, { align: "right" });
+        if (r.price) { setFont(g, 13, false); priceW = g.measureText(r.price).width; }
+        txt(g, r.item, x + 9, cy + 1, 12.5, C.gold, { maxW: colX + colW - 14 - priceW - 12 - (x + 8) });
+        if (r.price) txt(g, r.price, colX + colW - 14, cy + 1, 13, C.ok, { align: "right" });
         if (i < colRows.length - 1) rect(g, colX + 12, y + rowH - 0.3, colW - 24, 0.6, C.line);
       });
     }
@@ -321,7 +321,8 @@
       toast(liffReady ? "正在改用瀏覽器開啟…" : "LIFF 未啟動（" + liffError + "），請長按圖片儲存");
       return;
     }
-    const list = which === "all" ? IMAGES : [IMAGES[which]].filter(Boolean);
+    // 全部下載時倒序存檔：相簿與 LINE 選圖會把最後存的排在最前面，倒序存才會顯示成第 1、2、3 張
+    const list = which === "all" ? IMAGES.slice().reverse() : [IMAGES[which]].filter(Boolean);
     if (!list.length) return;
     const files = list.map(x => new File([x.blob], x.name, { type: "image/png" }));
     // iPhone / Android：用系統分享選單，可直接「儲存影像」到相簿
@@ -423,6 +424,7 @@
       : "共 " + (listPages + 1) + " 張圖片。按上方<b>「全部下載」</b>一次存到手機，或按各張下方的「下載」。";
     $("list").appendChild(hint);
     addCard(drawSummary(d, listPages), 0, "第 1 張・總覽");
+    // 圖片維持報名順序：1 號在最前面
     for (let p = 0; p < listPages; p++) addCard(drawList(d, p, listPages), p + 1, `第 ${p + 2} 張・名單 ${p + 1}/${listPages}`);
     setTab(document.querySelector(".tab.on").dataset.tab);
   }
