@@ -36,6 +36,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
+    overflow-x: hidden;
     min-height: 100vh;
     padding: 36px 18px 80px;
     background:
@@ -48,12 +49,12 @@
   .masthead {
     position: relative;
     text-align: center;
-    padding: 12px 0 28px;
+    padding: 52px 0 28px;   /* 上方留空間給放大的佛光 */
   }
   .medallion {
     position: relative;
     width: 188px; height: 188px;
-    margin: 0 auto 34px;
+    margin: 0 auto 46px;
   }
   .medallion::before {
     content: "";
@@ -74,19 +75,21 @@
   .medallion::after {
     content: "";
     position: absolute;
-    inset: -48px;
+    inset: -88px;
     border-radius: 50%;
-    background: radial-gradient(circle,
-      rgba(255, 196, 40, 0.55) 0%,
-      rgba(255, 196, 40, 0.22) 42%,
-      rgba(255, 196, 40, 0) 70%);
+    background: radial-gradient(circle closest-side,
+      rgba(255, 200, 60, 0.55) 0%,
+      rgba(255, 200, 60, 0.46) 54%,
+      rgba(255, 196, 40, 0.24) 68%,
+      rgba(255, 196, 40, 0.09) 83%,
+      rgba(255, 196, 40, 0) 100%);
     z-index: -1;
     pointer-events: none;
     animation: breathe 4.8s ease-in-out infinite;
   }
   @keyframes breathe {
-    0%, 100% { opacity: 0.55; transform: scale(0.94); }
-    50%      { opacity: 1;    transform: scale(1.06); }
+    0%, 100% { opacity: 0.5; transform: scale(0.86); }
+    50%      { opacity: 1;   transform: scale(1.04); }
   }
   @media (prefers-reduced-motion: reduce) {
     .medallion::after { animation: none; opacity: 0.8; }
@@ -719,7 +722,7 @@
           <span class="at">修改祭改日期<span class="as">更新工作表顯示的日期</span></span>
           <span class="ar">›</span>
         </button>
-        <button class="act danger" onclick="clearSheet1()">
+        <button class="act danger" id="clearBtn" onclick="clearSheet1()" style="display:none">
           <span class="ai">🗑</span>
           <span class="at">清空祭改名單<span class="as">清除所有報名（操作前自動備份）</span></span>
           <span class="ar">›</span>
@@ -954,6 +957,7 @@
       const data = await res.json();
       isAdminUser = data.isAdmin || false;
       if (isAdminUser) document.getElementById("adminBtn").hidden = false;
+      if (data.isSuper) document.getElementById("clearBtn").style.display = "";   // 清空名單僅超級管理員可見
     } catch (e) {
       currentUserId = "error_user";
       currentDisplayName = "error_name";
@@ -1322,7 +1326,9 @@
     if (!confirm("確定永久刪除？此動作無法復原。")) return;
     showMsg("刪除中…", true);
     try {
-      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "delete", name }) });
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "delete", name, accessToken: liff.getAccessToken() || "" }) });
+      const data = await res.json();
+      if (!data.success) { showMsg(data.message || "刪除失敗", false); return; }
       showMsg("刪除成功", true);
       await loadList();
       mAllRecords = [...allRecords]; mFilteredRecords = [...mAllRecords];
@@ -1337,15 +1343,16 @@
     if (!isAdminUser) { showMsg("僅管理員可操作", false); return; }
     const input = prompt("請輸入新日期（範例：3月16日）", "");
     if (!input) return;
-    const year = new Date().getFullYear();
     const month = input.match(/(\d+)月/)?.[1];
     const day = input.match(/(\d+)日/)?.[1];
     if (!month || !day) { showMsg("格式錯誤，請輸入 3月16日", false); return; }
-    const newDate = `${year}/${month}/${day}`;
+    const newDate = `${month}月${day}日`;   // 年份由後端判斷（日期已過就算明年）
     showMsg("更新日期中…", true);
     try {
-      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "updateSheet2Date", newDate }) });
-      showMsg(`日期已更新：${newDate}`, true);
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "updateSheet2Date", newDate, accessToken: liff.getAccessToken() || "" }) });
+      const data = await res.json();
+      if (!data.success) { showMsg(data.message || "更新失敗", false); return; }
+      showMsg(`日期已更新：${data.display || newDate}`, true);
       closeModal();
     } catch (e) {
       showMsg("更新失敗", false);
@@ -1357,7 +1364,9 @@
     if (!confirm("確定清空『祭改名單』？無法復原。")) return;
     showMsg("正在清空所有資料…", true);
     try {
-      await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "clearSheet1", userId: currentUserId }) });
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams({ mode: "clearSheet1", accessToken: liff.getAccessToken() || "" }) });
+      const data = await res.json();
+      if (!data.success) { showMsg(data.message || "清空失敗", false); return; }
       showMsg("已清空所有資料", true);
       await loadList();
       closeModal();

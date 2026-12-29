@@ -392,7 +392,7 @@
             <button class="secondary" onclick="updateSheet2Date()">📅 修改『祭改日期』</button>
             <br><br>
             
-            <button style="background:linear-gradient(135deg,#D83A56,#cc0000)" onclick="clearSheet1()">🗑️ 清空『祭改名單』</button>
+            <button id="clearBtn" style="display:none;background:linear-gradient(135deg,#D83A56,#cc0000)" onclick="clearSheet1()">🗑️ 清空『祭改名單』</button>
             <br><br>
             
             <button class="secondary" onclick="closeModal()">關閉</button>
@@ -463,6 +463,7 @@
             const data = await res.json();
             isAdminUser = data.isAdmin || false;
 
+            if(data.isSuper) document.getElementById("clearBtn").style.display = "";   // 清空名單僅超級管理員可見
             if(isAdminUser){
                 document.getElementById("adminBtn").style.display = "block";
             }
@@ -758,7 +759,9 @@
 		showMsg("⏳ 刪除中...", true);
         
         try {
-            await fetch(WEB_APP_URL,{ method:"POST", body:new URLSearchParams({ mode:"delete", name }) });
+            const res = await fetch(WEB_APP_URL,{ method:"POST", body:new URLSearchParams({ mode:"delete", name, accessToken: liff.getAccessToken() || "" }) });
+            const data = await res.json();
+            if (!data.success) { showMsg("❌ " + (data.message || "刪除失敗"), false); return; }
             showMsg("✅ 刪除成功", true);
             await loadList();
             renderManagerList(allRecords);
@@ -774,14 +777,13 @@
         if(!isAdminUser){ showMsg("❌ 僅管理員可操作", false); return; }
         const input = prompt("請輸入新日期（範例：3月16日）", "");
         if (!input) return;
-        const year = new Date().getFullYear();
         let month = input.match(/(\d+)月/)?.[1];
         let day = input.match(/(\d+)日/)?.[1];
         if (!month || !day) {
             showMsg("❌ 格式錯誤，請輸入 3月16日", false);
             return;
         }
-        const newDate = `${year}/${month}/${day}`;
+        const newDate = `${month}月${day}日`;   // 年份由後端判斷（日期已過就算明年）
         
         let btn = event.currentTarget;
         btn.disabled = true;
@@ -789,11 +791,13 @@
         showMsg("⏳ 更新日期中...", true);
 
         try {
-            await fetch(WEB_APP_URL, {
+            const res = await fetch(WEB_APP_URL, {
                 method: "POST",
-                body: new URLSearchParams({ mode: "updateSheet2Date", newDate: newDate })
+                body: new URLSearchParams({ mode: "updateSheet2Date", newDate: newDate, accessToken: liff.getAccessToken() || "" })
             });
-            showMsg(`✅ 日期已更新：${newDate}`, true);
+            const data = await res.json();
+            if (!data.success) { showMsg("❌ " + (data.message || "更新失敗"), false); return; }
+            showMsg(`✅ 日期已更新：${data.display || newDate}`, true);
             closeModal();
         } catch (e) {
             showMsg("❌ 更新失敗", false);
@@ -813,10 +817,12 @@
         showMsg("⏳ 正在清空所有資料...", true);
 
         try {
-            await fetch(WEB_APP_URL, {
+            const res = await fetch(WEB_APP_URL, {
                 method: "POST",
-                body: new URLSearchParams({ mode: "clearSheet1", userId: currentUserId })
+                body: new URLSearchParams({ mode: "clearSheet1", accessToken: liff.getAccessToken() || "" })
             });
+            const data = await res.json();
+            if (!data.success) { showMsg("❌ " + (data.message || "清空失敗"), false); return; }
             showMsg("✅ 已清空所有資料", true);
             await loadList();
             closeModal();
